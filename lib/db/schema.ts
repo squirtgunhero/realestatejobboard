@@ -1,0 +1,103 @@
+import { sql } from "drizzle-orm";
+import { blob, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+
+const createdAt = () =>
+  integer("created_at", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`);
+
+export const users = sqliteTable("users", {
+  id: text("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  name: text("name").notNull(),
+  passwordHash: text("password_hash").notNull(),
+  role: text("role", { enum: ["candidate", "employer", "admin"] }).notNull(),
+  createdAt: createdAt(),
+});
+
+export const sessions = sqliteTable("sessions", {
+  id: text("id").primaryKey(), // sha256 of the cookie token
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+});
+
+export const companies = sqliteTable("companies", {
+  id: text("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  ownerId: text("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  kind: text("kind", { enum: ["brokerage", "proptech", "lending", "title", "investment", "other"] }).notNull(),
+  location: text("location").notNull().default(""),
+  website: text("website").notNull().default(""),
+  size: text("size").notNull().default(""),
+  about: text("about").notNull().default(""),
+  createdAt: createdAt(),
+});
+
+export const SEGMENTS = ["brokerage", "executive", "proptech"] as const;
+export const SENIORITY = ["entry", "mid", "senior", "director", "vp", "csuite"] as const;
+export const WORKPLACE = ["onsite", "hybrid", "remote"] as const;
+export const EMPLOYMENT = ["full-time", "part-time", "contract"] as const;
+
+export const jobs = sqliteTable(
+  "jobs",
+  {
+    id: text("id").primaryKey(),
+    slug: text("slug").notNull().unique(),
+    companyId: text("company_id").notNull().references(() => companies.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    segment: text("segment", { enum: SEGMENTS }).notNull(),
+    department: text("department").notNull(),
+    seniority: text("seniority", { enum: SENIORITY }).notNull(),
+    employmentType: text("employment_type", { enum: EMPLOYMENT }).notNull().default("full-time"),
+    workplace: text("workplace", { enum: WORKPLACE }).notNull().default("onsite"),
+    location: text("location").notNull(),
+    salaryMin: integer("salary_min"),
+    salaryMax: integer("salary_max"),
+    summary: text("summary").notNull(),
+    description: text("description").notNull(),
+    skills: text("skills", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    status: text("status", { enum: ["open", "closed"] }).notNull().default("open"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("jobs_status_idx").on(t.status, t.createdAt), index("jobs_company_idx").on(t.companyId)],
+);
+
+export const profiles = sqliteTable("profiles", {
+  userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  headline: text("headline").notNull().default(""),
+  location: text("location").notNull().default(""),
+  seniority: text("seniority", { enum: SENIORITY }),
+  yearsExperience: integer("years_experience"),
+  segments: text("segments", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+  openToRemote: integer("open_to_remote", { mode: "boolean" }).notNull().default(true),
+  visibleToEmployers: integer("visible_to_employers", { mode: "boolean" }).notNull().default(true),
+  skills: text("skills", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+  resumeText: text("resume_text").notNull().default(""),
+  resumeFileName: text("resume_file_name"),
+  resumeMime: text("resume_mime"),
+  resumeFile: blob("resume_file", { mode: "buffer" }),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`),
+});
+
+export const applications = sqliteTable(
+  "applications",
+  {
+    id: text("id").primaryKey(),
+    jobId: text("job_id").notNull().references(() => jobs.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    note: text("note").notNull().default(""),
+    matchScore: integer("match_score").notNull().default(0),
+    status: text("status", { enum: ["new", "reviewing", "interview", "offer", "declined"] })
+      .notNull()
+      .default("new"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("applications_job_user").on(t.jobId, t.userId)],
+);
+
+export type User = typeof users.$inferSelect;
+export type Company = typeof companies.$inferSelect;
+export type Job = typeof jobs.$inferSelect;
+export type Profile = typeof profiles.$inferSelect;
+export type Application = typeof applications.$inferSelect;
+export type Segment = (typeof SEGMENTS)[number];
+export type Seniority = (typeof SENIORITY)[number];

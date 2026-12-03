@@ -1,0 +1,124 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+/*
+  MAVERIX tokens
+  limestone paper, deep ink, and one loud color borrowed from surveyor's
+  flagging tape — used only where the product says "this fits you".
+*/
+@theme {
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #e9ebe6;
+  --color-surface: #f6f7f4;
+  --color-ink: #17212b;
+  --color-muted: #56636c;
+  --color-line: #c9cec6;
+  --color-tape: #e4336b;
+  --color-tape-deep: #b81f50;
+
+  --color-seg-brokerage: #2f5d4f;
+  --color-seg-executive: #2c3f66;
+  --color-seg-proptech: #6a4bc4;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-variation-settings: "wdth" 100;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-tape);
+    color: white;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-tape);
+    outline-offset: 2px;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+}
+
+@utility wide {
+  font-variation-settings: "wdth" 125;
+}
+@utility narrow {
+  font-variation-settings: "wdth" 75;
+}
+
+@layer components {
+  .display {
+    font-variation-settings: "wdth" 125;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 0.92;
+  }
+  .prose-job h2 {
+    @apply mt-9 mb-3 text-lg font-bold;
+    font-variation-settings: "wdth" 112;
+  }
+  .prose-job p {
+    @apply my-3 max-w-[68ch] text-[16.5px] leading-[1.65] text-ink/90;
+  }
+  .prose-job ul {
+    @apply my-3 max-w-[68ch] space-y-2;
+  }
+  .prose-job li {
+    @apply relative pl-5 text-[16.5px] leading-[1.6] text-ink/90;
+  }
+  .prose-job li::before {
+    content: "";
+    @apply absolute top-[0.62em] left-0 h-[7px] w-[7px] bg-ink/40;
+  }
+}
+
+/* The one orchestrated moment: the score tape draws itself in. */
+@keyframes tape-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+.tape-fill {
+  transform-origin: left;
+  animation: tape-in 700ms cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tape-fill {
+    animation: none;
+  }
+}
+
+@utility field {
+  @apply w-full rounded-md border border-line bg-surface px-3 py-2.5 text-[15px] text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none;
+}
+
+@utility label {
+  @apply mb-1.5 block text-sm font-semibold text-ink;
+}
+
+@utility hint {
+  @apply mt-1 text-sm text-muted;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-[15px] font-semibold transition-colors disabled:opacity-50;
+}
+
+@utility btn-ink {
+  @apply btn bg-ink text-paper hover:bg-black;
+}
+
+@utility btn-tape {
+  @apply btn bg-tape text-white hover:bg-tape-deep;
+}
+
+@utility btn-line {
+  @apply btn border border-ink/25 text-ink hover:border-ink;
+}

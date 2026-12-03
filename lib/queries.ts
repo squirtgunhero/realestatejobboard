@@ -1,0 +1,128 @@
+import "server-only";
+import { and, desc, eq, inArray, like, or, sql } from "drizzle-orm";
+import { db, schema } from "./db";
+import type { Company, Job, Profile, Segment } from "./db/schema";
+import { rankJobs, type CandidateSignal, type JobSignal, type MatchResult } from "./match";
+
+export type JobWithCompany = Job & { company: Company };
+
+export interface JobFilters {
+  q?: string;
+  segment?: string;
+  workplace?: string;
+  seniority?: string;
+  location?: string;
+}
+
+export async function listJobs(f: JobFilters = {}, limit = 200): Promise<JobWithCompany[]> {
+  const where = [eq(schema.jobs.status, "open")];
+  if (f.segment && ["brokerage", "executive", "proptech"].includes(f.segment))
+    where.push(eq(schema.jobs.segment, f.segment as Segment));
+  if (f.workplace && ["onsite", "hybrid", "remote"].includes(f.workplace))
+    where.push(eq(schema.jobs.workplace, f.workplace as Job["workplace"]));
+  if (f.seniority) where.push(eq(schema.jobs.seniority, f.seniority as Job["seniority"]));
+  if (f.location) where.push(like(schema.jobs.location, `%${f.location}%`));
+  if (f.q) {
+    for (const word of f.q.trim().split(/\s+/).slice(0, 6)) {
+      const w = `%${word}%`;
+      where.push(
+        or(
+          like(schema.jobs.title, w),
+          like(schema.jobs.summary, w),
+          like(schema.jobs.department, w),
+          like(schema.companies.name, w),
+          like(schema.jobs.skills, w),
+        )!,
+      );
+    }
+  }
+  const rows = await db
+    .select({ job: schema.jobs, company: schema.companies })
+    .from(schema.jobs)
+    .innerJoin(schema.companies, eq(schema.companies.id, schema.jobs.companyId))
+    .where(and(...where))
+    .orderBy(desc(schema.jobs.createdAt))
+    .limit(limit)
+    .all();
+  return rows.map((r) => ({ ...r.job, company: r.company }));
+}
+
+export async function getJob(slug: string): Promise<JobWithCompany | null> {
+  const row = await db
+    .select({ job: schema.jobs, company: schema.companies })
+    .from(schema.jobs)
+    .innerJoin(schema.companies, eq(schema.companies.id, schema.jobs.companyId))
+    .where(eq(schema.jobs.slug, slug))
+    .get();
+  return row ? { ...row.job, company: row.company } : null;
+}
+
+export async function segmentCounts(): Promise<Record<string, number>> {
+  const rows = await db
+    .select({ segment: schema.jobs.segment, n: sql<number>`count(*)` })
+    .from(schema.jobs)
+    .where(eq(schema.jobs.status, "open"))
+    .groupBy(schema.jobs.segment)
+    .all();
+  return Object.fromEntries(rows.map((r) => [r.segment, r.n]));
+}
+
+export async function getProfile(userId: string): Promise<Profile | null> {
+  return (await db.select().from(schema.profiles).where(eq(schema.profiles.userId, userId)).get()) ?? null;
+}
+
+export function toJobSignal(j: Job): JobSignal {
+  return {
+    id: j.id,
+    title: j.title,
+    summary: j.summary,
+    description: j.description,
+    skills: j.skills,
+    seniority: j.seniority,
+    segment: j.segment,
+    workplace: j.workplace,
+    location: j.location,
+  };
+}
+
+export function toCandidateSignal(p: Profile): CandidateSignal {
+  return {
+    resumeText: `${p.headline}\n${p.resumeText}`,
+    skills: p.skills,
+    seniority: p.seniority,
+    yearsExperience: p.yearsExperience,
+    location: p.location,
+    openToRemote: p.openToRemote,
+    segments: p.segments,
+  };
+}
+
+/** Every open job scored for this candidate. Corpus = all open jobs, so term rarity is stable. */
+export async function matchesFor(profile: Profile): Promise<Map<string, MatchResult>> {
+  const open = await db.select().from(schema.jobs).where(eq(schema.jobs.status, "open")).all();
+  return rankJobs(toCandidateSignal(profile), open.map(toJobSignal));
+}
+
+/** Rank a set of candidates for one job. */
+export async function rankCandidatesForJob(job: Job, profiles: Profile[]) {
+  const open = await db.select().from(schema.jobs).where(eq(schema.jobs.status, "open")).all();
+  const corpus = open.some((j) => j.id === job.id) ? open : [...open, job];
+  const signals = corpus.map(toJobSignal);
+  return profiles
+    .map((p) => ({ profile: p, match: rankJobs(toCandidateSignal(p), signals).get(job.id)! }))
+    .sort((a, b) => b.match.score - a.match.score);
+}
+
+export async function employerCompany(userId: string): Promise<Company | null> {
+  return (await db.select().from(schema.companies).where(eq(schema.companies.ownerId, userId)).get()) ?? null;
+}
+
+export async function usersByIds(ids: string[]) {
+  if (!ids.length) return new Map<string, { id: string; name: string; email: string }>();
+  const rows = await db
+    .select({ id: schema.users.id, name: schema.users.name, email: schema.users.email })
+    .from(schema.users)
+    .where(inArray(schema.users.id, ids))
+    .all();
+  return new Map(rows.map((r) => [r.id, r]));
+}
