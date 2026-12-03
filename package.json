@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "drizzle-kit push",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

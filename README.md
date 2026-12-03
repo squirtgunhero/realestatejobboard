@@ -6,7 +6,7 @@ A job board for real estate: brokerage staff, executive and C-suite roles, and p
 
 ```bash
 npm install
-npx drizzle-kit push      # creates maverix.db (SQLite); run again after pulling schema changes
+npx drizzle-kit push      # creates maverix.db (SQLite); `npm run dev` also runs this, so pulled schema changes apply themselves
 npm run db:seed           # fictional companies, 23 roles, demo accounts
 npm run dev               # http://localhost:3000
 ```
