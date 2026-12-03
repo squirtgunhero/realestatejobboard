@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { Company, Links } from "@/lib/db/schema";
 import { imageUrl } from "@/lib/image-url";
 import { PLATFORMS, linkText, type LinkKey } from "@/lib/links";
+import { REDACTED } from "@/lib/privacy";
 import { SEGMENT_LABEL } from "@/lib/format";
 
 /**
@@ -61,9 +62,19 @@ export function CompanyMark({
   company,
   size = 44,
 }: {
-  company: Pick<Company, "name"> & Partial<Pick<Company, "id" | "logoVersion">>;
+  company: Pick<Company, "name"> & Partial<Pick<Company, "id" | "logoVersion">> & { hidden?: boolean };
   size?: number;
 }) {
+  if (company.hidden)
+    return (
+      <span
+        aria-hidden
+        className="inline-flex shrink-0 items-center justify-center overflow-hidden border border-ink/10 bg-paper"
+        style={{ width: size, height: size }}
+      >
+        <span className="blur-[3px] select-none" style={{ fontSize: size * 0.3 }}>{initials(company.name)}</span>
+      </span>
+    );
   const src = company.id ? imageUrl("company", company.id, company.logoVersion) : null;
   if (src)
     return (
@@ -78,6 +89,43 @@ export function CompanyMark({
     >
       {initials(company.name)}
     </span>
+  );
+}
+
+const HIDDEN_HINT = "Sign in to see the company";
+
+/**
+ * A company's name, or for signed-out visitors a blurred stand-in. The stand-in
+ * is generic text from the server, so nothing readable sits under the blur.
+ */
+export function CompanyName({ company, className = "" }: { company: { name: string; hidden?: boolean }; className?: string }) {
+  if (!company.hidden) return <span className={className}>{company.name}</span>;
+  return (
+    <span className={`inline-block ${className}`} title={HIDDEN_HINT}>
+      <span aria-hidden className="blur-[5px] select-none">{company.name}</span>
+      <span className="sr-only">Company hidden. Sign in to see it.</span>
+    </span>
+  );
+}
+
+/** Text that may contain redacted mentions of a company, shown blurred in place. */
+export function Redactable({ text }: { text: string }) {
+  if (!text.includes(REDACTED)) return <>{text}</>;
+  const parts = text.split(REDACTED);
+  return (
+    <>
+      {parts.map((part, i) => (
+        <span key={i}>
+          {part}
+          {i < parts.length - 1 && (
+            <span title={HIDDEN_HINT}>
+              <span aria-hidden className="blur-[4px] select-none">Company</span>
+              <span className="sr-only">the company</span>
+            </span>
+          )}
+        </span>
+      ))}
+    </>
   );
 }
 
@@ -204,12 +252,12 @@ export function Description({ text }: { text: string }) {
   let list: string[] = [];
   let para: string[] = [];
   const flush = () => {
-    if (para.length) blocks.push(<p key={blocks.length}>{para.join(" ")}</p>);
+    if (para.length) blocks.push(<p key={blocks.length}><Redactable text={para.join(" ")} /></p>);
     if (list.length)
       blocks.push(
         <ul key={blocks.length}>
           {list.map((li, i) => (
-            <li key={i}>{li}</li>
+            <li key={i}><Redactable text={li} /></li>
           ))}
         </ul>,
       );
@@ -222,7 +270,7 @@ export function Description({ text }: { text: string }) {
       flush();
     } else if (line.startsWith("## ")) {
       flush();
-      blocks.push(<h2 key={blocks.length}>{line.slice(3)}</h2>);
+      blocks.push(<h2 key={blocks.length}><Redactable text={line.slice(3)} /></h2>);
     } else if (/^[-*•]\s+/.test(line)) {
       if (para.length) flush();
       list.push(line.replace(/^[-*•]\s+/, ""));

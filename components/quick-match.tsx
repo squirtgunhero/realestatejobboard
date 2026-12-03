@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { quickMatch, type QuickMatch } from "@/app/actions";
-import { SkillTicks } from "./ui";
+import { CompanyName, Redactable, SkillTicks } from "./ui";
 
 const SAMPLE = `Office Manager, Coastal Living Realty — 2018 to Present
 Run a 60-agent office: agent onboarding, MLS access, Follow Up Boss setup.
@@ -60,9 +60,11 @@ export function QuickMatch() {
               <li key={r.slug} className="grid grid-cols-[1fr_auto] items-start gap-x-5 gap-y-3 border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
                 <div className="min-w-0">
                   <Link href={`/jobs/${r.slug}`} className="text-[16px] hover:text-brand">
-                    {r.title}
+                    <Redactable text={r.title} />
                   </Link>
-                  <p className="truncate text-[13.5px] text-white/55">{r.company}, {r.location}</p>
+                  <p className="truncate text-[13.5px] text-white/55">
+                    <CompanyName company={{ name: r.company, hidden: r.companyHidden }} />, {r.location}
+                  </p>
                 </div>
                 <p aria-label={`${r.score}% fit`} className="text-right text-[24px] leading-none tabular-nums">
                   {r.score}

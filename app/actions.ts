@@ -70,7 +70,7 @@ export async function signOut() {
 
 export type QuickMatch = {
   error?: string;
-  results?: { slug: string; title: string; company: string; location: string; score: number; matched: string[]; have: number; of: number }[];
+  results?: { slug: string; title: string; company: string; location: string; score: number; matched: string[]; have: number; of: number; companyHidden: boolean }[];
   skills?: string[];
 };
 
@@ -91,6 +91,7 @@ export async function quickMatch(_: QuickMatch | undefined, fd: FormData): Promi
       slug: j.slug,
       title: j.title,
       company: j.company.name,
+      companyHidden: !!j.company.hidden,
       location: j.location,
       score: m.score,
       matched: m.matched.slice(0, 4),

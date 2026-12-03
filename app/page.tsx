@@ -3,6 +3,7 @@ import { JobLedger, JobRow } from "@/components/job-row";
 import { QuickMatch } from "@/components/quick-match";
 import { SearchBar, SegmentMark, SkillTicks } from "@/components/ui";
 import { SEGMENT_BLURB, SEGMENT_LABEL } from "@/lib/format";
+import { currentUser } from "@/lib/auth";
 import { listJobs, segmentCounts } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,8 @@ const POPULAR = [
 ] as const;
 
 export default async function Home() {
-  const [jobs, counts] = await Promise.all([listJobs({}, 8), segmentCounts()]);
+  const [jobs, counts, user] = await Promise.all([listJobs({}, 8), segmentCounts(), currentUser()]);
+  const signedIn = !!user;
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
 
   return (
@@ -84,7 +86,14 @@ export default async function Home() {
 
       <section className="mx-auto max-w-[1240px] px-5 pt-24 md:px-8">
         <div className="mb-8 flex items-end justify-between gap-4">
-          <h2 className="display text-[clamp(2rem,3.6vw,2.9rem)]">Latest roles</h2>
+          <div>
+            <h2 className="display text-[clamp(2rem,3.6vw,2.9rem)]">Latest roles</h2>
+            {!signedIn && (
+              <p className="mt-2 text-[15px] text-muted">
+                <Link href="/signin" className="text-ink underline underline-offset-4 hover:text-brand">Sign in</Link> to see who&rsquo;s hiring.
+              </p>
+            )}
+          </div>
           <Link href="/jobs" className="link-rule">All {total} jobs</Link>
         </div>
         <JobLedger showScore={false}>

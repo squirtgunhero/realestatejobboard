@@ -95,14 +95,16 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
             <Link href={href({ sort: undefined })} aria-current={sortByFit ? "true" : undefined} className={`px-3.5 py-1.5 ${sortByFit ? "bg-ink text-white" : "text-muted hover:text-ink"}`}>Best fit</Link>
             <Link href={href({ sort: "new" })} aria-current={!sortByFit ? "true" : undefined} className={`px-3.5 py-1.5 ${!sortByFit ? "bg-ink text-white" : "text-muted hover:text-ink"}`}>Newest</Link>
           </div>
-        ) : (
-          <p className="text-muted">
-            <Link href={user ? "/me" : "/signup"} className="text-brand underline decoration-1 underline-offset-4">
-              Create your profile
-            </Link>{" "}
-            to see your fit for each role.
-          </p>
-        )}
+        ) : user ? (
+            <p className="text-muted">
+              <Link href="/me" className="text-brand underline decoration-1 underline-offset-4">Add your resume</Link> to see your fit for each role.
+            </p>
+          ) : (
+            <p className="text-muted">
+              <Link href="/signup?next=/jobs" className="text-brand underline decoration-1 underline-offset-4">Create your profile</Link> or{" "}
+              <Link href="/signin?next=/jobs" className="text-ink underline decoration-1 underline-offset-4">sign in</Link> to see who&rsquo;s hiring and your fit for each role.
+            </p>
+          )}
       </div>
 
       {jobs.length ? (

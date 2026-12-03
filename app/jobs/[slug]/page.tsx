@@ -3,17 +3,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApplyForm } from "@/components/apply-form";
-import { CompanyMark, Description, HiringContact, ScoreTape, SegmentTag, SkillTicks } from "@/components/ui";
+import { CompanyMark, CompanyName, Description, HiringContact, Redactable, ScoreTape, SegmentTag, SkillTicks } from "@/components/ui";
 import { currentUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { KIND_LABEL, SENIORITY_LABEL, WORKPLACE_LABEL, ago, salary } from "@/lib/format";
+import { plainRedacted } from "@/lib/privacy";
 import { getJob, getProfile, hiringContact, rankCandidatesForJob } from "@/lib/queries";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const job = await getJob((await params).slug);
-  return job ? { title: `${job.title} at ${job.company.name}`, description: job.summary } : {};
+  if (!job) return {};
+  if (job.company.hidden) return { title: plainRedacted(job.title), description: plainRedacted(job.summary) };
+  return { title: `${job.title} at ${job.company.name}`, description: job.summary };
 }
 
 export default async function JobPage({ params }: Props) {
@@ -34,7 +37,7 @@ export default async function JobPage({ params }: Props) {
           .get()
       : null;
 
-  const contact = await hiringContact(job.company);
+  const contact = job.company.hidden ? null : await hiringContact(job.company);
   const pay = salary(job.salaryMin, job.salaryMax);
   const facts: [string, string][] = [
     ["Location", job.location],
@@ -55,15 +58,27 @@ export default async function JobPage({ params }: Props) {
         </Link>
         <div className="mt-10 flex items-center gap-4">
           <CompanyMark company={job.company} size={48} />
-          <div>
-            <Link href={`/companies/${job.company.slug}`} className="text-[17px] hover:text-brand">
-              {job.company.name}
-            </Link>
-            <p className="text-[14.5px] text-white/55">{KIND_LABEL[job.company.kind]}, {job.company.location}</p>
-          </div>
+          {job.company.hidden ? (
+            <div>
+              <CompanyName company={job.company} className="text-[17px]" />
+              <p className="text-[14.5px] text-white/55">
+                {KIND_LABEL[job.company.kind]}.{" "}
+                <Link href={`/signin?next=/jobs/${job.slug}`} className="text-white underline underline-offset-4 hover:text-brand">
+                  Sign in to see who&rsquo;s hiring
+                </Link>
+              </p>
+            </div>
+          ) : (
+            <div>
+              <Link href={`/companies/${job.company.slug}`} className="text-[17px] hover:text-brand">
+                {job.company.name}
+              </Link>
+              <p className="text-[14.5px] text-white/55">{KIND_LABEL[job.company.kind]}, {job.company.location}</p>
+            </div>
+          )}
         </div>
-        <h1 className="display mt-8 max-w-4xl text-[clamp(2.3rem,4.8vw,3.9rem)]">{job.title}</h1>
-        <p className="mt-6 max-w-2xl text-[19px] leading-normal text-white/70">{job.summary}</p>
+        <h1 className="display mt-8 max-w-4xl text-[clamp(2.3rem,4.8vw,3.9rem)]"><Redactable text={job.title} /></h1>
+        <p className="mt-6 max-w-2xl text-[19px] leading-normal text-white/70"><Redactable text={job.summary} /></p>
         <div className="mt-8 flex flex-wrap items-center gap-6">
           <SegmentTag segment={job.segment} />
           {job.status === "closed" && <p className="meta border border-white/40 px-3 py-1.5 text-[11px]">No longer taking applications</p>}
@@ -152,7 +167,7 @@ export default async function JobPage({ params }: Props) {
               <>
                 <p className="text-[22px] leading-tight">Interested?</p>
                 <p className="mt-2 text-[15px] text-muted">
-                  Create your free profile with your resume. You&rsquo;ll see your fit for this role before you apply.
+                  Create your free profile with your resume. You&rsquo;ll see who&rsquo;s hiring, and your fit for this role before you apply.
                 </p>
                 <Link href={`/signup?next=/jobs/${job.slug}`} className="btn-tape mt-5 w-full">Create your profile</Link>
                 <p className="mt-3 text-center text-sm text-muted">
@@ -179,7 +194,7 @@ export default async function JobPage({ params }: Props) {
                 <span className={`text-[20px] tabular-nums ${match.score >= 70 ? "text-brand" : ""}`}>{match.score}%</span> fit
               </p>
             ) : (
-              <p className="truncate text-[15px] text-white/70">{pay ?? job.company.name}</p>
+              <p className="truncate text-[15px] text-white/70">{pay ?? "Pay not listed"}</p>
             )}
           </div>
           <Link href="#apply" className="btn-tape shrink-0 !py-3">{match ? "Apply" : "See your fit"}</Link>

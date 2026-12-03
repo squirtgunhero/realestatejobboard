@@ -3,9 +3,10 @@ import { and, desc, eq, inArray, like, or, sql } from "drizzle-orm";
 import { currentUser } from "./auth";
 import { db, schema } from "./db";
 import type { Company, Job, Links, Profile, Segment } from "./db/schema";
+import { maskJob, type ShownCompany } from "./privacy";
 import { rankJobs, type CandidateSignal, type JobSignal, type MatchResult } from "./match";
 
-export type JobWithCompany = Job & { company: Company };
+export type JobWithCompany = Job & { company: ShownCompany };
 
 export interface JobFilters {
   q?: string;
@@ -15,7 +16,12 @@ export interface JobFilters {
   location?: string;
 }
 
+/**
+ * Open jobs, newest first. Signed-out visitors get masked companies (see
+ * lib/privacy.ts) and can't search by company name, which would reveal it.
+ */
 export async function listJobs(f: JobFilters = {}, limit = 200): Promise<JobWithCompany[]> {
+  const signedIn = !!(await currentUser());
   const where = [eq(schema.jobs.status, "open")];
   if (f.segment && ["brokerage", "executive", "proptech"].includes(f.segment))
     where.push(eq(schema.jobs.segment, f.segment as Segment));
@@ -31,7 +37,7 @@ export async function listJobs(f: JobFilters = {}, limit = 200): Promise<JobWith
           like(schema.jobs.title, w),
           like(schema.jobs.summary, w),
           like(schema.jobs.department, w),
-          like(schema.companies.name, w),
+          signedIn ? like(schema.companies.name, w) : undefined,
           like(schema.jobs.skills, w),
         )!,
       );
@@ -45,7 +51,17 @@ export async function listJobs(f: JobFilters = {}, limit = 200): Promise<JobWith
     .orderBy(desc(schema.jobs.createdAt))
     .limit(limit)
     .all();
-  return rows.map((r) => ({ ...r.job, company: r.company }));
+  const jobs = rows.map((r) => ({ ...r.job, company: r.company }));
+  if (signedIn) return jobs;
+  const masked = jobs.map(maskJob);
+  // A word that only matched the company's name must not count for a signed-out search.
+  const words = f.q?.trim().toLowerCase().split(/\s+/).slice(0, 6) ?? [];
+  return words.length
+    ? masked.filter((j) => {
+        const text = `${j.title} ${j.summary} ${j.description} ${j.department} ${j.skills.join(" ")}`.toLowerCase();
+        return words.every((w) => text.includes(w));
+      })
+    : masked;
 }
 
 export async function getJob(slug: string): Promise<JobWithCompany | null> {
@@ -55,7 +71,9 @@ export async function getJob(slug: string): Promise<JobWithCompany | null> {
     .innerJoin(schema.companies, eq(schema.companies.id, schema.jobs.companyId))
     .where(eq(schema.jobs.slug, slug))
     .get();
-  return row ? { ...row.job, company: row.company } : null;
+  if (!row) return null;
+  const job = { ...row.job, company: row.company };
+  return (await currentUser()) ? job : maskJob(job);
 }
 
 export async function segmentCounts(): Promise<Record<string, number>> {

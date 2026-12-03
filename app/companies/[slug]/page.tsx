@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { JobLedger, JobRow } from "@/components/job-row";
 import { CompanyMark, Empty, HiringContact, LinkList } from "@/components/ui";
 import { LINK_SETS, linkText } from "@/lib/links";
+import { currentUser, requireUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { KIND_LABEL } from "@/lib/format";
 import { hiringContact, listJobs } from "@/lib/queries";
@@ -15,12 +16,16 @@ async function load(slug: string) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  if (!(await currentUser())) return { title: "Company" };
   const c = await load((await params).slug);
   return c ? { title: c.name, description: c.about.slice(0, 160) } : {};
 }
 
+/** Members only: company identities are hidden from signed-out visitors. */
 export default async function CompanyPage({ params }: Props) {
-  const company = await load((await params).slug);
+  const { slug } = await params;
+  await requireUser(undefined, `/companies/${slug}`);
+  const company = await load(slug);
   if (!company) notFound();
   const jobs = (await listJobs()).filter((j) => j.companyId === company.id);
 
