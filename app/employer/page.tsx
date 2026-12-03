@@ -1,8 +1,10 @@
 import { desc, eq, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CompanyForm } from "@/components/employer-forms";
-import { Empty, PageBand, SegmentMark } from "@/components/ui";
+import { CompanyForm, PersonForm } from "@/components/employer-forms";
+import { ImagePicker } from "@/components/profile-bits";
+import { Avatar, CompanyMark, Empty, PageBand, SegmentMark } from "@/components/ui";
+import { imageUrl } from "@/lib/image-url";
 import { requireUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { ago } from "@/lib/format";
@@ -70,14 +72,33 @@ export default async function EmployerPage() {
         </>
       )}
 
-      <section className="mt-20 grid gap-8 border-t border-ink pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+      <section id="company" className="mt-20 grid gap-8 border-t border-ink pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         <div>
           <h2 className="display text-[32px]">Company profile</h2>
           <p className="mt-2 text-muted">
             Shown on your <Link href={`/companies/${company.slug}`} className="font-medium text-ink underline underline-offset-4">company page</Link> and every role.
           </p>
         </div>
-        <CompanyForm company={company} />
+        <div className="space-y-10">
+          <ImagePicker
+            target="company"
+            shape="square"
+            current={imageUrl("company", company.id, company.logoVersion)}
+            fallback={<CompanyMark company={{ name: company.name }} size={96} />}
+          />
+          <CompanyForm company={company} />
+        </div>
+      </section>
+
+      <section id="you" className="mt-20 grid gap-8 border-t border-ink pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+        <div>
+          <h2 className="display text-[32px]">You, as the hiring contact</h2>
+          <p className="mt-2 text-muted">Candidates see your photo, name and title on {company.name}&rsquo;s roles, so they know who&rsquo;s reading.</p>
+        </div>
+        <div className="space-y-10">
+          <ImagePicker target="user" current={imageUrl("user", user.id, user.photoVersion)} fallback={<Avatar person={user} size={96} />} />
+          <PersonForm person={{ name: user.name, title: user.title, links: user.links }} />
+        </div>
       </section>
     </div>
     </>

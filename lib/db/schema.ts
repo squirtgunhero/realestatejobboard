@@ -10,8 +10,16 @@ export const users = sqliteTable("users", {
   name: text("name").notNull(),
   passwordHash: text("password_hash").notNull(),
   role: text("role", { enum: ["candidate", "employer", "admin"] }).notNull(),
+  /** Job title, shown for hiring contacts ("Head of Talent"). */
+  title: text("title").notNull().default(""),
+  links: text("links", { mode: "json" }).$type<Links>().notNull().default(sql`'{}'`),
+  /** Set when a profile picture is stored in `images`; bumps on change to bust caches. */
+  photoVersion: integer("photo_version"),
   createdAt: createdAt(),
 });
+
+/** Links keyed by platform (see lib/links.ts), stored as full https URLs. */
+export type Links = Partial<Record<string, string>>;
 
 export const sessions = sqliteTable("sessions", {
   id: text("id").primaryKey(), // sha256 of the cookie token
@@ -29,7 +37,17 @@ export const companies = sqliteTable("companies", {
   website: text("website").notNull().default(""),
   size: text("size").notNull().default(""),
   about: text("about").notNull().default(""),
+  links: text("links", { mode: "json" }).$type<Links>().notNull().default(sql`'{}'`),
+  logoVersion: integer("logo_version"),
   createdAt: createdAt(),
+});
+
+/** Profile pictures and company logos. Key is "user:<id>" or "company:<id>". */
+export const images = sqliteTable("images", {
+  id: text("id").primaryKey(),
+  mime: text("mime").notNull(),
+  data: blob("data", { mode: "buffer" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`),
 });
 
 export const SEGMENTS = ["brokerage", "executive", "proptech"] as const;
@@ -64,6 +82,7 @@ export const jobs = sqliteTable(
 export const profiles = sqliteTable("profiles", {
   userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
   headline: text("headline").notNull().default(""),
+  about: text("about").notNull().default(""),
   location: text("location").notNull().default(""),
   seniority: text("seniority", { enum: SENIORITY }),
   yearsExperience: integer("years_experience"),

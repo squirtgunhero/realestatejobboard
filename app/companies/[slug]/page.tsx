@@ -2,10 +2,11 @@ import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JobLedger, JobRow } from "@/components/job-row";
-import { CompanyMark, Empty } from "@/components/ui";
+import { CompanyMark, Empty, HiringContact, LinkList } from "@/components/ui";
+import { LINK_SETS, linkText } from "@/lib/links";
 import { db, schema } from "@/lib/db";
 import { KIND_LABEL } from "@/lib/format";
-import { listJobs } from "@/lib/queries";
+import { hiringContact, listJobs } from "@/lib/queries";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -23,34 +24,53 @@ export default async function CompanyPage({ params }: Props) {
   if (!company) notFound();
   const jobs = (await listJobs()).filter((j) => j.companyId === company.id);
 
+  const contact = await hiringContact(company);
+  const website = company.website ? linkText("website", company.website) : null;
+
   return (
-    <div className="mx-auto max-w-[1240px] px-5 pt-12 md:px-8">
-      <div className="grid gap-10 border-b border-ink/15 pb-10 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div>
-          <CompanyMark company={company} size={64} />
-          <h1 className="display mt-6 text-[clamp(2.4rem,5vw,3.8rem)]">{company.name}</h1>
-          <p className="mt-5 max-w-[62ch] text-[17px] leading-relaxed text-ink/85">{company.about}</p>
-        </div>
-        <dl className="space-y-4 self-end text-[15px]">
-          <div><dt className="text-muted">Type</dt><dd className="font-medium">{KIND_LABEL[company.kind]}</dd></div>
-          {company.location && <div><dt className="text-muted">Headquarters</dt><dd className="font-medium">{company.location}</dd></div>}
-          {company.size && <div><dt className="text-muted">Size</dt><dd className="font-medium">{company.size}</dd></div>}
-          {company.website && (
-            <div>
-              <dt className="text-muted">Website</dt>
-              <dd><a href={company.website} rel="noopener nofollow" target="_blank" className="font-medium underline underline-offset-4">{company.website.replace(/^https?:\/\//, "")}</a></dd>
+    <>
+      <header className="bg-ink text-white">
+        <div className="mx-auto max-w-[1240px] px-5 pt-12 pb-12 md:px-8">
+          <div className="flex flex-col gap-7 sm:flex-row sm:items-center">
+            <CompanyMark company={company} size={104} />
+            <div className="min-w-0">
+              <h1 className="display text-[clamp(2.3rem,4.6vw,3.6rem)]">{company.name}</h1>
+              <p className="mt-2 text-[16px] text-white/60">
+                {[KIND_LABEL[company.kind], company.location, company.size].filter(Boolean).join(", ")}
+              </p>
+            </div>
+          </div>
+          {(website || Object.keys(company.links).length > 0) && (
+            <div className="mt-8 flex flex-wrap items-baseline gap-x-5 gap-y-2 border-t border-white/12 pt-6">
+              {website && (
+                <a href={company.website} target="_blank" rel="noopener noreferrer nofollow" className="text-[15px] underline decoration-white/30 underline-offset-4 hover:text-brand hover:decoration-brand">
+                  {website}
+                </a>
+              )}
+              <LinkList links={company.links} order={LINK_SETS.company} tone="dark" />
             </div>
           )}
-        </dl>
-      </div>
-      <h2 className="mt-12 mb-4 text-2xl">Open roles</h2>
-      {jobs.length ? (
-        <>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-[1240px] px-5 pt-12 md:px-8">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
+          <div>
+            <h2 className="display text-[28px]">About</h2>
+            <p className="mt-4 max-w-[68ch] text-[17px] leading-[1.65] whitespace-pre-line text-ink/85">{company.about || "No description yet."}</p>
+          </div>
+          {contact && <HiringContact person={contact} />}
+        </div>
+
+        <h2 className="display mt-16 mb-5 text-[28px]">
+          Open roles <span className="text-muted">{jobs.length}</span>
+        </h2>
+        {jobs.length ? (
           <JobLedger showScore={false}>{jobs.map((j) => <JobRow key={j.id} job={j} />)}</JobLedger>
-        </>
-      ) : (
-        <Empty title={`${company.name} has no open roles right now`} />
-      )}
-    </div>
+        ) : (
+          <Empty title={`${company.name} has no open roles right now`} />
+        )}
+      </div>
+    </>
   );
 }

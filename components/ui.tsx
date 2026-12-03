@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { Company } from "@/lib/db/schema";
+import type { Company, Links } from "@/lib/db/schema";
+import { imageUrl } from "@/lib/image-url";
+import { PLATFORMS, linkText, type LinkKey } from "@/lib/links";
 import { SEGMENT_LABEL } from "@/lib/format";
 
 /**
@@ -43,22 +45,114 @@ export function SegmentTag({ segment }: { segment: string }) {
   );
 }
 
-export function CompanyMark({ company, size = 44 }: { company: Pick<Company, "name" | "kind">; size?: number }) {
-  const initials = company.name
+function initials(name: string) {
+  return name
     .replace(/&/g, "")
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((w) => w[0])
-    .join("");
+    .join("")
+    .toUpperCase();
+}
+
+/** Company logo when one is uploaded, otherwise its initials in a square. */
+export function CompanyMark({
+  company,
+  size = 44,
+}: {
+  company: Pick<Company, "name"> & Partial<Pick<Company, "id" | "logoVersion">>;
+  size?: number;
+}) {
+  const src = company.id ? imageUrl("company", company.id, company.logoVersion) : null;
+  if (src)
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={src} alt="" width={size} height={size} className="shrink-0 border border-ink/10 bg-surface object-contain" style={{ width: size, height: size }} />
+    );
   return (
     <span
       aria-hidden
       className="inline-flex shrink-0 items-center justify-center border border-ink/15 bg-surface tracking-[0.12em] text-ink"
       style={{ width: size, height: size, fontSize: size * 0.3 }}
     >
-      {initials}
+      {initials(company.name)}
     </span>
+  );
+}
+
+/** A person's photo, or their initials. Round, so people never read as companies. */
+export function Avatar({
+  person,
+  size = 40,
+  tone = "light",
+}: {
+  person: { id: string; name: string; photoVersion?: number | null };
+  size?: number;
+  tone?: "light" | "dark";
+}) {
+  const src = imageUrl("user", person.id, person.photoVersion);
+  if (src)
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={src} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
+    );
+  return (
+    <span
+      aria-hidden
+      className={`inline-flex shrink-0 items-center justify-center rounded-full ${tone === "dark" ? "bg-white/12 text-white" : "bg-oxblood text-white"}`}
+      style={{ width: size, height: size, fontSize: size * 0.36 }}
+    >
+      {initials(person.name)}
+    </span>
+  );
+}
+
+/** Who's hiring: the person who posts the company's roles. */
+export function HiringContact({
+  person,
+}: {
+  person: { id: string; name: string; title: string; links: Links; photoVersion: number | null };
+}) {
+  return (
+    <div className="self-start border-t border-ink pt-5">
+      <p className="text-[15px] text-muted">Hiring contact</p>
+      <div className="mt-4 flex items-center gap-4">
+        <Avatar person={person} size={56} />
+        <div className="min-w-0">
+          <p className="text-[17px]">{person.name}</p>
+          {person.title && <p className="text-[15px] text-muted">{person.title}</p>}
+        </div>
+      </div>
+      <div className="mt-4">
+        <LinkList links={person.links} order={["linkedin", "x"]} />
+      </div>
+    </div>
+  );
+}
+
+/** Profile links as plain text: the platform, then the handle or domain. */
+export function LinkList({ links, order, tone = "light" }: { links: Links; order: readonly LinkKey[]; tone?: "light" | "dark" }) {
+  const items = order.filter((k) => links[k]);
+  if (!items.length) return null;
+  return (
+    <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
+      {items.map((k) => (
+        <li key={k}>
+          <a
+            href={links[k]}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className={`group inline-flex items-baseline gap-2 ${tone === "dark" ? "text-white" : "text-ink"}`}
+          >
+            <span className={tone === "dark" ? "text-white/55" : "text-muted"}>{PLATFORMS[k].label}</span>
+            <span className="underline decoration-current/30 underline-offset-4 group-hover:text-brand group-hover:decoration-brand">
+              {linkText(k, links[k]!)}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 

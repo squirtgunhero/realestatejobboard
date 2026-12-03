@@ -3,11 +3,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApplyForm } from "@/components/apply-form";
-import { CompanyMark, Description, ScoreTape, SegmentTag, SkillTicks } from "@/components/ui";
+import { CompanyMark, Description, HiringContact, ScoreTape, SegmentTag, SkillTicks } from "@/components/ui";
 import { currentUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { KIND_LABEL, SENIORITY_LABEL, WORKPLACE_LABEL, ago, salary } from "@/lib/format";
-import { getJob, getProfile, rankCandidatesForJob } from "@/lib/queries";
+import { getJob, getProfile, hiringContact, rankCandidatesForJob } from "@/lib/queries";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -34,6 +34,7 @@ export default async function JobPage({ params }: Props) {
           .get()
       : null;
 
+  const contact = await hiringContact(job.company);
   const pay = salary(job.salaryMin, job.salaryMax);
   const facts: [string, string][] = [
     ["Location", job.location],
@@ -160,6 +161,11 @@ export default async function JobPage({ params }: Props) {
               </>
             )}
           </div>
+          {contact && (
+            <div className="mt-8">
+              <HiringContact person={contact} />
+            </div>
+          )}
         </aside>
       </div>
       {!isOwner && user?.role !== "employer" && job.status === "open" && !applied && (

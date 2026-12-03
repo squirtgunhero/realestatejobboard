@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { currentUser } from "@/lib/auth";
 import { NavLink } from "@/components/nav";
-import { Wordmark } from "@/components/ui";
+import { Avatar, Wordmark } from "@/components/ui";
 import { signOut } from "./actions";
 import "./globals.css";
 
@@ -40,9 +40,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <div className="ml-auto flex items-center gap-6">
               {user ? (
                 <>
-                  <NavLink href={user.role === "employer" ? "/employer" : "/me"}>
-                    {user.role === "employer" ? "Dashboard" : "Your matches"}
-                  </NavLink>
+                  <span className="flex items-center gap-2.5">
+                    <Avatar person={user} size={26} tone="dark" />
+                    <NavLink href={user.role === "employer" ? "/employer" : "/me"}>
+                      {user.role === "employer" ? "Dashboard" : "Your matches"}
+                    </NavLink>
+                  </span>
                   <form action={signOut}>
                     <button className="meta text-[11px] text-white/60 hover:text-white">Sign out</button>
                   </form>

@@ -366,6 +366,8 @@ const candidates = [
     email: "dana@example.com",
     name: "Dana Ortiz",
     headline: "Transaction coordinator, 400+ files a year",
+    about:
+      "I keep 40 to 60 files moving at once without dropping a date. I'd like to lead a small transaction team at a brokerage that cares about compliance as much as volume.",
     location: "Austin, TX",
     segments: ["brokerage"],
     resume: `Dana Ortiz
@@ -387,6 +389,8 @@ Skills: SkySlope, Dotloop, Matrix MLS, Follow Up Boss, Google Workspace, Excel`,
     email: "morgan@example.com",
     name: "Morgan Hale",
     headline: "Brokerage COO, multi-state operations and M&A",
+    about:
+      "Operator who has integrated four acquired brokerages and run a P&L across three states. Looking for a COO or president role where the next stage is scale.",
     location: "Denver, CO",
     segments: ["executive"],
     resume: `Morgan Hale
@@ -407,6 +411,8 @@ Designated broker, Colorado. CRB designation.`,
     email: "sam@example.com",
     name: "Sam Whitaker",
     headline: "Backend engineer, MLS data and integrations",
+    about:
+      "I build the pipes that move listing data: RESO Web API, IDX feeds and the cleanup that comes after. Happiest on small teams shipping to agents every week.",
     location: "Brooklyn, NY",
     segments: ["proptech"],
     resume: `Sam Whitaker
@@ -424,7 +430,7 @@ Software Engineer, Ledgerly — 2017 to 2020
 
 async function main() {
   console.log("Resetting tables…");
-  for (const t of [schema.applications, schema.jobs, schema.companies, schema.profiles, schema.sessions, schema.users]) {
+  for (const t of [schema.applications, schema.jobs, schema.images, schema.companies, schema.profiles, schema.sessions, schema.users]) {
     await db.delete(t);
   }
 
@@ -434,6 +440,7 @@ async function main() {
     id: employerId,
     email: "employer@example.com",
     name: "Avery Lin",
+    title: "Director of Talent",
     passwordHash,
     role: "employer",
   });
@@ -447,6 +454,7 @@ async function main() {
         id: ownerId,
         email: `${key}@example.com`,
         name: `${c.name} hiring`,
+        title: "Recruiting team",
         passwordHash,
         role: "employer",
       });
@@ -484,6 +492,7 @@ async function main() {
     await db.insert(schema.profiles).values({
       userId: id,
       headline: c.headline,
+      about: c.about,
       location: c.location,
       segments: c.segments,
       resumeText: c.resume,

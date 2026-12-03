@@ -2,11 +2,17 @@
 
 import { useState } from "react";
 import { saveProfile } from "@/app/actions";
+import type { Links } from "@/lib/db/schema";
 import { SEGMENT_LABEL, SENIORITY_LABEL } from "@/lib/format";
+import { LINK_SETS } from "@/lib/links";
 import { ActionForm, Submit } from "./forms";
+import { LinkFields } from "./profile-bits";
 import { SegmentMark } from "./ui";
 
 type P = {
+  name: string;
+  about: string;
+  links: Links;
   headline: string;
   location: string;
   segments: string[];
@@ -75,13 +81,17 @@ function PreserveFields() {
 
 export function ProfileForm({ p }: { p: P }) {
   return (
-    <ActionForm action={saveProfile} className="space-y-6">
-      {() => (
+    <ActionForm action={saveProfile} className="space-y-7">
+      {(s) => (
         <>
           <div className="grid gap-5 sm:grid-cols-2">
-            <div className="sm:col-span-2">
+            <div>
+              <label htmlFor="name" className="label">Your name</label>
+              <input id="name" name="name" required defaultValue={s?.fields?.name ?? p.name} maxLength={80} autoComplete="name" className="field" />
+            </div>
+            <div>
               <label htmlFor="headline" className="label">Headline</label>
-              <input id="headline" name="headline" defaultValue={p.headline} maxLength={140} className="field" placeholder="Transaction coordinator, 400+ files a year" />
+              <input id="headline" name="headline" defaultValue={s?.fields?.headline ?? p.headline} maxLength={140} className="field" placeholder="Transaction coordinator, 400+ files a year" />
               <p className="hint">Employers see this first, next to your name.</p>
             </div>
             <div>
@@ -99,7 +109,21 @@ export function ProfileForm({ p }: { p: P }) {
               </select>
               <p className="hint">Change this if we read it wrong.</p>
             </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="about" className="label">About you</label>
+              <textarea
+                id="about"
+                name="about"
+                rows={4}
+                maxLength={2000}
+                defaultValue={s?.fields?.about ?? p.about}
+                className="field"
+                placeholder="What you're great at, what you want next, and anything your resume doesn't show."
+              />
+            </div>
           </div>
+
+          <LinkFields order={LINK_SETS.candidate} links={p.links} fields={s?.fields} />
 
           <fieldset>
             <legend className="label">Roles you want</legend>

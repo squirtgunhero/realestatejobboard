@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JobLedger, JobRow } from "@/components/job-row";
 import { ProfileForm, ResumeUpload } from "@/components/profile-form";
-import { Empty, PageBand } from "@/components/ui";
+import { ImagePicker } from "@/components/profile-bits";
+import { Avatar, Empty, PageBand } from "@/components/ui";
+import { imageUrl } from "@/lib/image-url";
 import { requireUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { SENIORITY_LABEL, ago } from "@/lib/format";
@@ -48,7 +50,7 @@ export default async function MePage() {
   const steps: Step[] = [
     { label: "Create your account", done: true },
     { label: "Add your resume", done: hasResume, href: "#add-resume" },
-    { label: "Set your preferences", done: !!(profile?.headline && profile?.location), href: "#preferences" },
+    { label: "Fill in your profile", done: !!(profile?.headline && profile?.location && (user.photoVersion || Object.keys(user.links).length)), href: "#preferences" },
     { label: "Apply to a role", done: apps.length > 0, href: "/jobs" },
   ];
 
@@ -86,10 +88,23 @@ export default async function MePage() {
             </div>
           )}
 
-          <h2 id="preferences" className="display mt-20 border-b border-ink pb-4 text-[28px]">Your preferences</h2>
-          <div className="mt-6 max-w-2xl">
+          <div id="preferences" className="mt-20 flex flex-wrap items-end justify-between gap-4 border-b border-ink pb-4">
+            <h2 className="display text-[28px]">Your profile</h2>
+            <Link href={`/candidates/${user.id}`} className="text-[15px] underline underline-offset-4 hover:text-brand">
+              See it as employers do
+            </Link>
+          </div>
+          <div className="mt-8 max-w-2xl space-y-10">
+            <ImagePicker
+              target="user"
+              current={imageUrl("user", user.id, user.photoVersion)}
+              fallback={<Avatar person={user} size={96} />}
+            />
             <ProfileForm
               p={{
+                name: user.name,
+                about: profile?.about ?? "",
+                links: user.links,
                 headline: profile?.headline ?? "",
                 location: profile?.location ?? "",
                 segments: profile?.segments ?? [],

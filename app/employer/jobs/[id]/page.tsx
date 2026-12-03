@@ -4,10 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { setJobStatus } from "@/app/actions";
 import { StatusSelect } from "@/components/status-select";
-import { Empty, ScoreTape, SegmentTag } from "@/components/ui";
+import { Avatar, Empty, LinkList, ScoreTape, SegmentTag } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
-import type { Profile } from "@/lib/db/schema";
+import type { Links, Profile } from "@/lib/db/schema";
+import { LINK_SETS } from "@/lib/links";
 import { SENIORITY_LABEL, WORKPLACE_LABEL, ago, salary } from "@/lib/format";
 import type { MatchResult } from "@/lib/match";
 import { employerCompany, rankCandidatesForJob, usersByIds } from "@/lib/queries";
@@ -95,7 +96,7 @@ export default async function EmployerJobPage({
             {rankedApplicants.map(({ profile, match }) => {
               const app = appByUser.get(profile.userId)!;
               return (
-                <CandidateRow key={profile.userId} profile={profile} match={match} name={people.get(profile.userId)?.name ?? "Candidate"} jobId={job.id}>
+                <CandidateRow key={profile.userId} profile={profile} match={match} person={people.get(profile.userId)}>
                   <div className="space-y-2">
                     <StatusSelect id={app.id} status={app.status} />
                     <p className="text-sm text-muted">Applied {ago(app.createdAt).toLowerCase()}</p>
@@ -124,7 +125,7 @@ export default async function EmployerJobPage({
             {suggestions.map(({ profile, match }) => {
               const person = people.get(profile.userId);
               return (
-                <CandidateRow key={profile.userId} profile={profile} match={match} name={person?.name ?? "Candidate"} jobId={job.id}>
+                <CandidateRow key={profile.userId} profile={profile} match={match} person={person}>
                   {person && (
                     <a href={`mailto:${person.email}?subject=${encodeURIComponent(`${job.title} at ${company.name}`)}`} className="btn-line self-start !py-2 text-sm">
                       Email {person.name.split(" ")[0]}
@@ -150,20 +151,21 @@ export default async function EmployerJobPage({
 function CandidateRow({
   profile,
   match,
-  name,
-  jobId,
+  person,
   children,
 }: {
   profile: Profile;
   match: MatchResult;
-  name: string;
-  jobId: string;
+  person?: { id: string; name: string; links: Links; photoVersion: number | null };
   children: React.ReactNode;
 }) {
   return (
-    <li className="grid gap-x-8 gap-y-4 border-b border-ink/12 py-6 md:grid-cols-[minmax(0,1fr)_150px_190px]">
+    <li className="grid gap-x-8 gap-y-4 border-b border-ink/12 py-6 md:grid-cols-[56px_minmax(0,1fr)_150px_190px]">
+      <Avatar person={person ?? { id: profile.userId, name: "Candidate" }} size={56} />
       <div className="min-w-0">
-        <p className="text-[17px]">{name}</p>
+        <Link href={`/candidates/${profile.userId}`} className="text-[17px] underline decoration-ink/20 underline-offset-4 hover:text-brand hover:decoration-brand">
+          {person?.name ?? "Candidate"}
+        </Link>
         <p className="text-[15px] text-ink/80">{profile.headline || "No headline"}</p>
         <p className="mt-1 text-sm text-muted">
           {[profile.location, profile.seniority && SENIORITY_LABEL[profile.seniority], profile.yearsExperience != null && `${profile.yearsExperience} years`]
@@ -178,11 +180,14 @@ function CandidateRow({
             <li key={s} className=" border border-dashed border-ink/30 px-2.5 py-0.5 text-[13.5px] text-muted">{s}</li>
           ))}
         </ul>
-        {profile.resumeFileName && (
-          <a href={`/api/resume/${profile.userId}?job=${jobId}`} className="mt-3 inline-block text-[15px] font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-brand">
-            Resume
-          </a>
-        )}
+        <div className="mt-3 flex flex-wrap items-baseline gap-x-5 gap-y-2">
+          {profile.resumeFileName && (
+            <a href={`/api/resume/${profile.userId}`} className="text-[15px] font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-brand">
+              Resume
+            </a>
+          )}
+          {person && <LinkList links={person.links} order={LINK_SETS.candidate} />}
+        </div>
       </div>
       <ScoreTape score={match.score} compact />
       {children}

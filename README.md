@@ -6,7 +6,7 @@ A job board for real estate: brokerage staff, executive and C-suite roles, and p
 
 ```bash
 npm install
-npx drizzle-kit push      # creates maverix.db (SQLite)
+npx drizzle-kit push      # creates maverix.db (SQLite); run again after pulling schema changes
 npm run db:seed           # fictional companies, 23 roles, demo accounts
 npm run dev               # http://localhost:3000
 ```
@@ -27,9 +27,12 @@ Demo logins, all with password `maverix-demo`:
 - **Home** with a no-account "See where you fit" box: paste a few resume lines, get your top three roles.
 - **Jobs** with segment, location, workplace and level filters. Signed-in candidates with a resume get a fit column and best-fit sort.
 - **Job page** with the candidate's score, the reasons behind it, matched and missing skills, and one-click apply.
-- **Candidate dashboard** (`/me`): resume upload (PDF, DOCX, TXT), what was read from it (level, years, skills), top matches, application status, and visibility to employers.
-- **Employer dashboard** (`/employer`): company setup, posting with a skill picker (auto-filled from the description), applicants ranked by fit with status tracking and resume download, plus "strong matches who haven't applied" from candidates who opted in.
-- **Companies** directory and company pages.
+- **Candidate dashboard** (`/me`): resume upload (PDF, DOCX, TXT, drag and drop), what was read from it (level, years, skills), top matches, application status, and a profile with a photo, About section and links (LinkedIn, GitHub, X, website).
+- **Candidate profile** (`/candidates/[id]`): what employers see. Only the candidate and employers they're visible to (or applied to) can open it, the same rule as the resume and photo.
+- **Employer dashboard** (`/employer`): company profile with logo and social links (LinkedIn, Instagram, X, Facebook, YouTube, GitHub), the hiring contact's photo, title and links, posting with a skill picker (auto-filled from the description), applicants ranked by fit with photos, links and resume, plus "strong matches who haven't applied" from candidates who opted in.
+- **Companies** directory and company pages with logo, links and the hiring contact, who also appears on each role.
+
+Pictures are PNG, JPG or WebP up to 2 MB, checked by their bytes (SVG is refused), and stored in the database. Links accept a pasted URL or a handle like `@name`, and must point at the right site.
 
 ## How matching works
 

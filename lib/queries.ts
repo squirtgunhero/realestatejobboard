@@ -1,7 +1,8 @@
 import "server-only";
 import { and, desc, eq, inArray, like, or, sql } from "drizzle-orm";
+import { currentUser } from "./auth";
 import { db, schema } from "./db";
-import type { Company, Job, Profile, Segment } from "./db/schema";
+import type { Company, Job, Links, Profile, Segment } from "./db/schema";
 import { rankJobs, type CandidateSignal, type JobSignal, type MatchResult } from "./match";
 
 export type JobWithCompany = Job & { company: Company };
@@ -118,11 +119,57 @@ export async function employerCompany(userId: string): Promise<Company | null> {
 }
 
 export async function usersByIds(ids: string[]) {
-  if (!ids.length) return new Map<string, { id: string; name: string; email: string }>();
-  const rows = await db
-    .select({ id: schema.users.id, name: schema.users.name, email: schema.users.email })
+  type Person = { id: string; name: string; email: string; links: Links; photoVersion: number | null };
+  if (!ids.length) return new Map<string, Person>();
+  const rows: Person[] = await db
+    .select({
+      id: schema.users.id,
+      name: schema.users.name,
+      email: schema.users.email,
+      links: schema.users.links,
+      photoVersion: schema.users.photoVersion,
+    })
     .from(schema.users)
     .where(inArray(schema.users.id, ids))
     .all();
   return new Map(rows.map((r) => [r.id, r]));
+}
+
+/** Whether the signed-in viewer may see this candidate's photo and profile. */
+export async function mayViewCandidate(candidateId: string): Promise<boolean> {
+  const viewer = await currentUser();
+  if (!viewer) return false;
+  if (viewer.id === candidateId || viewer.role === "admin") return true;
+  if (viewer.role !== "employer") return false;
+  const profile = await db
+    .select({ visible: schema.profiles.visibleToEmployers })
+    .from(schema.profiles)
+    .where(eq(schema.profiles.userId, candidateId))
+    .get();
+  if (profile?.visible) return true;
+  const applied = await db
+    .select({ id: schema.applications.id })
+    .from(schema.applications)
+    .innerJoin(schema.jobs, eq(schema.jobs.id, schema.applications.jobId))
+    .innerJoin(schema.companies, eq(schema.companies.id, schema.jobs.companyId))
+    .where(and(eq(schema.applications.userId, candidateId), eq(schema.companies.ownerId, viewer.id)))
+    .get();
+  return !!applied;
+}
+
+/** The person who posts a company's roles, shown to candidates as the hiring contact. */
+export async function hiringContact(company: Company) {
+  return (
+    (await db
+      .select({
+        id: schema.users.id,
+        name: schema.users.name,
+        title: schema.users.title,
+        links: schema.users.links,
+        photoVersion: schema.users.photoVersion,
+      })
+      .from(schema.users)
+      .where(eq(schema.users.id, company.ownerId))
+      .get()) ?? null
+  );
 }

@@ -1,10 +1,12 @@
 "use client";
 
-import { saveCompany, saveJob } from "@/app/actions";
-import type { Company, Job } from "@/lib/db/schema";
+import { saveCompany, saveJob, savePerson } from "@/app/actions";
+import type { Company, Job, Links } from "@/lib/db/schema";
 import { DEPARTMENTS, KIND_LABEL, SEGMENT_BLURB, SEGMENT_LABEL, SENIORITY_LABEL, WORKPLACE_LABEL } from "@/lib/format";
+import { LINK_SETS } from "@/lib/links";
 import { SKILLS } from "@/lib/match/taxonomy";
 import { ActionForm, Submit } from "./forms";
+import { LinkFields } from "./profile-bits";
 import { SegmentMark } from "./ui";
 
 export function CompanyForm({ company }: { company: Company | null }) {
@@ -41,13 +43,38 @@ export function CompanyForm({ company }: { company: Company | null }) {
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="c-about" className="label">About</label>
-                <textarea id="c-about" name="about" rows={4} defaultValue={v("about")} className="field" placeholder="What you do, where, and what makes you a good place to work." />
+                <textarea id="c-about" name="about" rows={5} defaultValue={v("about")} className="field" placeholder="What you do, where, and what makes you a good place to work." />
               </div>
             </div>
+            <LinkFields order={LINK_SETS.company} links={company?.links ?? {}} fields={s?.fields} />
             <Submit pendingText="Saving…">{company ? "Save company" : "Save and post a job"}</Submit>
           </>
         );
       }}
+    </ActionForm>
+  );
+}
+
+/** The hiring contact's own details, shown to candidates on the company's roles. */
+export function PersonForm({ person }: { person: { name: string; title: string; links: Links } }) {
+  return (
+    <ActionForm action={savePerson} className="space-y-5">
+      {(s) => (
+        <>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="p-name" className="label">Your name</label>
+              <input id="p-name" name="name" required defaultValue={s?.fields?.name ?? person.name} autoComplete="name" className="field" />
+            </div>
+            <div>
+              <label htmlFor="p-title" className="label">Your title</label>
+              <input id="p-title" name="title" defaultValue={s?.fields?.title ?? person.title} placeholder="Head of Talent" autoComplete="organization-title" className="field" />
+            </div>
+          </div>
+          <LinkFields order={LINK_SETS.person} links={person.links} fields={s?.fields} />
+          <Submit pendingText="Saving…">Save your details</Submit>
+        </>
+      )}
     </ActionForm>
   );
 }

@@ -11,6 +11,8 @@ import { slugify } from "@/lib/format";
 import { newId, shortId } from "@/lib/ids";
 import { extractSkills, rankJobs, readResume } from "@/lib/match";
 import { employerCompany, getProfile, listJobs, rankCandidatesForJob, toJobSignal } from "@/lib/queries";
+import { imageKey, readImage } from "@/lib/images";
+import { readLinks } from "@/lib/links";
 import { resumeToText } from "@/lib/resume";
 
 export type FormState = { error?: string; ok?: string; fields?: Record<string, string> } | undefined;
@@ -126,9 +128,15 @@ export async function saveProfile(_: FormState, fd: FormData): Promise<FormState
       return { error: e instanceof Error ? e.message : "We couldn't read that file." };
     }
   } else {
+    const name = String(fd.get("name") ?? "").trim().slice(0, 80);
+    if (name.length < 2) return { error: "Add your name.", fields: fields(fd) };
+    const links = readLinks("candidate", fd);
+    if ("error" in links) return { error: links.error, fields: fields(fd) };
+    await db.update(schema.users).set({ name, links: links.links }).where(eq(schema.users.id, user.id));
     const seniority = String(fd.get("seniority") ?? "");
     update = {
       headline: String(fd.get("headline") ?? "").trim().slice(0, 140),
+      about: String(fd.get("about") ?? "").trim().slice(0, 2000),
       location: String(fd.get("location") ?? "").trim().slice(0, 80),
       segments: fd.getAll("segments").map(String).filter((s) => (SEGMENTS as readonly string[]).includes(s)),
       openToRemote: fd.get("openToRemote") === "on",
@@ -191,18 +199,80 @@ export async function saveCompany(_: FormState, fd: FormData): Promise<FormState
   const user = await requireUser("employer");
   const parsed = CompanyInput.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message, fields: fields(fd) };
+  const links = readLinks("company", fd);
+  if ("error" in links) return { error: links.error, fields: fields(fd) };
+  const data = { ...parsed.data, links: links.links };
   const existing = await employerCompany(user.id);
   if (existing) {
-    await db.update(schema.companies).set(parsed.data).where(eq(schema.companies.id, existing.id));
+    await db.update(schema.companies).set(data).where(eq(schema.companies.id, existing.id));
+    revalidatePath(`/companies/${existing.slug}`);
   } else {
     let slug = slugify(parsed.data.name);
     const taken = await db.select().from(schema.companies).where(eq(schema.companies.slug, slug)).get();
     if (taken) slug = `${slug}-${shortId()}`;
-    await db.insert(schema.companies).values({ id: newId(), slug, ownerId: user.id, ...parsed.data });
+    await db.insert(schema.companies).values({ id: newId(), slug, ownerId: user.id, ...data });
   }
   revalidatePath("/employer");
   if (!existing) redirect("/employer/jobs/new");
   return { ok: "Company profile saved." };
+}
+
+/** The hiring contact's own details: name, title and links, shown on the company's roles. */
+export async function savePerson(_: FormState, fd: FormData): Promise<FormState> {
+  const user = await requireUser("employer");
+  const name = String(fd.get("name") ?? "").trim().slice(0, 80);
+  if (name.length < 2) return { error: "Add your name.", fields: fields(fd) };
+  const links = readLinks("person", fd);
+  if ("error" in links) return { error: links.error, fields: fields(fd) };
+  await db
+    .update(schema.users)
+    .set({ name, title: String(fd.get("title") ?? "").trim().slice(0, 80), links: links.links })
+    .where(eq(schema.users.id, user.id));
+  revalidatePath("/", "layout");
+  return { ok: "Your details are saved." };
+}
+
+/* ---------- Pictures ---------- */
+
+/** Uploads or removes a profile picture ("user") or the employer's company logo ("company"). */
+export async function saveImage(_: FormState, fd: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const target = fd.get("target") === "company" ? "company" : "user";
+  let id = user.id;
+  if (target === "company") {
+    const company = await employerCompany(user.id);
+    if (!company) return { error: "Set up your company first." };
+    id = company.id;
+  }
+  const key = imageKey(target, id);
+
+  if (fd.get("remove") === "1") {
+    await db.delete(schema.images).where(eq(schema.images.id, key));
+    await setImageVersion(target, id, null);
+    revalidatePath("/", "layout");
+    return { ok: target === "company" ? "Logo removed." : "Photo removed." };
+  }
+
+  const file = fd.get("image");
+  if (!(file instanceof File)) return { error: "Choose an image to upload." };
+  try {
+    const { data, mime } = await readImage(file);
+    const updatedAt = new Date();
+    await db
+      .insert(schema.images)
+      .values({ id: key, mime, data, updatedAt })
+      .onConflictDoUpdate({ target: schema.images.id, set: { mime, data, updatedAt } });
+    await setImageVersion(target, id, Date.now());
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "We couldn't read that image." };
+  }
+  revalidatePath("/", "layout");
+  return { ok: target === "company" ? "Logo updated." : "Photo updated." };
+}
+
+async function setImageVersion(target: "user" | "company", id: string, version: number | null) {
+  if (target === "company") await db.update(schema.companies).set({ logoVersion: version }).where(eq(schema.companies.id, id));
+  else await db.update(schema.users).set({ photoVersion: version }).where(eq(schema.users.id, id));
 }
 
 const JobInput = z
