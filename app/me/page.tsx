@@ -74,8 +74,8 @@ export default async function MePage() {
           : "Finish your profile by adding your resume. We\u2019ll score it against every open role, with the reasons for each score."}
       </PageBand>
     <div className="mx-auto max-w-[1240px] px-5 md:px-8">
-      <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-14">
-        <section aria-label="Matches">
+      <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-14">
+        <section aria-label="Matches" className="min-w-0">
           {hasResume ? (
             <>
               <h2 className="display mb-5 text-[28px]">Your top {top.length}</h2>

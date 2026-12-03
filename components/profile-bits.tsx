@@ -101,7 +101,7 @@ export function LinkFields({ order, links, fields }: { order: readonly LinkKey[]
   return (
     <fieldset>
       <legend className="label">Links</legend>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {order.map((k) => (
           <div key={k} className="flex items-stretch border border-ink/25 bg-surface focus-within:border-ink">
             <label htmlFor={`link-${k}`} className="flex w-28 shrink-0 items-center border-r border-ink/10 px-3.5 text-[14px] text-muted">

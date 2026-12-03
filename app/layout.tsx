@@ -13,11 +13,6 @@ export const metadata: Metadata = {
     "Jobs at brokerages, in the real estate C-suite and at proptech companies. Create your profile and see every role ranked by fit.",
 };
 
-const NAV = [
-  ["/jobs", "Jobs"],
-  ["/companies", "Companies"],
-  ["/hire", "For employers"],
-] as const;
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const user = await currentUser();
@@ -28,43 +23,34 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           Skip to content
         </a>
         <header className="sticky top-0 z-40 border-b border-white/10 bg-ink text-white">
-          <div className="mx-auto flex h-[68px] max-w-[1240px] items-center gap-10 px-5 md:px-8">
+          <div className="mx-auto flex h-[68px] max-w-[1240px] items-center gap-4 px-5 md:px-8">
             <Link href="/" aria-label="MAVERIX Careers home" className="shrink-0">
-              <Wordmark height={15} />
+              <Wordmark height={15} compact />
             </Link>
-            <nav className="hidden items-center gap-8 md:flex" aria-label="Main">
-              {NAV.map(([href, label]) => (
-                <NavLink key={href} href={href}>{label}</NavLink>
-              ))}
-            </nav>
-            <div className="ml-auto flex items-center gap-6">
+            <nav className="ml-auto flex items-center gap-4 sm:gap-7" aria-label="Main">
+              <NavLink href="/jobs" className="max-sm:hidden">Jobs</NavLink>
               {user ? (
                 <>
                   <span className="flex items-center gap-2.5">
-                    <Avatar person={user} size={26} tone="dark" />
+                    <span className="hidden sm:inline-flex"><Avatar person={user} size={26} tone="dark" /></span>
                     <NavLink href={user.role === "employer" ? "/employer" : "/me"}>
-                      {user.role === "employer" ? "Dashboard" : "Your matches"}
+                      {user.role === "employer" ? "Dashboard" : <><span className="max-sm:hidden">Your matches</span><span className="sm:hidden">Matches</span></>}
                     </NavLink>
                   </span>
                   <form action={signOut}>
-                    <button className="meta text-[11px] text-white/60 hover:text-white">Sign out</button>
+                    <button className="meta text-[11px] whitespace-nowrap text-white/60 hover:text-white">Sign out</button>
                   </form>
                 </>
               ) : (
                 <>
                   <NavLink href="/signin">Sign in</NavLink>
-                  <Link href="/signup?role=employer" className="btn hidden border border-brand !px-5 !py-2.5 text-[11px] text-brand hover:bg-brand hover:text-white sm:inline-flex">
+                  <Link href="/signup?role=employer" className="btn shrink-0 border border-brand !px-3 !py-2 text-[11px] text-brand hover:bg-brand hover:text-white sm:!px-5 sm:!py-2.5">
                     Post a job
                   </Link>
                 </>
               )}
-            </div>
+            </nav>
           </div>
-          <nav className="flex gap-6 overflow-x-auto border-t border-white/10 px-5 py-1.5 md:hidden" aria-label="Main">
-            {NAV.map(([href, label]) => (
-              <NavLink key={href} href={href} className="shrink-0">{label}</NavLink>
-            ))}
-          </nav>
         </header>
 
         <main id="main" className="flex-1">{children}</main>

@@ -10,7 +10,7 @@ import { SEGMENT_LABEL } from "@/lib/format";
  * The MAVERIX primary wordmark (from the official 2026 logo suite), inlined so
  * the letters follow currentColor and the R's leg stays MAVERIX red.
  */
-export function Wordmark({ className = "", height = 16 }: { className?: string; height?: number }) {
+export function Wordmark({ className = "", height = 16, compact = false }: { className?: string; height?: number; compact?: boolean }) {
   return (
     <span className={`inline-flex items-center gap-3 ${className}`}>
       <svg viewBox="0 0 864 99.62" height={height} width={(height * 864) / 99.62} role="img" aria-label="MAVERIX">
@@ -26,7 +26,7 @@ export function Wordmark({ className = "", height = 16 }: { className?: string; 
         </g>
         <polygon fill="#b72537" points="650.78 99.62 634.47 99.62 563.38 0 579.69 0 650.78 99.62" />
       </svg>
-      <span className="meta border-l border-current/30 pl-3 leading-none opacity-70">Careers</span>
+      <span className={`meta border-l border-current/30 pl-3 leading-none opacity-70 ${compact ? "max-sm:hidden" : ""}`}>Careers</span>
     </span>
   );
 }

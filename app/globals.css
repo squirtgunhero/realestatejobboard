@@ -22,6 +22,10 @@
 }
 
 @layer base {
+  /* Browsers give fieldsets a min-content width, which pushes forms past the edge on phones. */
+  fieldset {
+    min-width: 0;
+  }
   html {
     background: var(--color-surface);
     color: var(--color-ink);
