@@ -27,7 +27,7 @@ export function QuickMatch() {
           rows={6}
           required
           placeholder="Your most recent role, what you did there, and the tools you used"
-          className="mt-5 w-full resize-y border border-white/20 bg-black/25 px-3.5 py-3 text-[14.5px] leading-relaxed text-white placeholder:text-white/40 focus:border-white focus:outline-none"
+          className="mt-5 w-full resize-y border border-white/20 bg-black/25 px-3.5 py-3 text-[14.5px] leading-relaxed text-white placeholder:text-white/60 focus:border-white focus:outline-none"
         />
         <div className="mt-4 flex flex-wrap items-center gap-5">
           <button className="btn-tape" disabled={pending}>

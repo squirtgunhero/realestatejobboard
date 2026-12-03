@@ -96,7 +96,7 @@ export default async function MePage() {
 
           <div id="preferences" className="mt-20 flex flex-wrap items-end justify-between gap-4 border-b border-ink pb-4">
             <h2 className="display text-[28px]">Your profile</h2>
-            <Link href={`/candidates/${user.id}`} className="text-[15px] underline underline-offset-4 hover:text-brand">
+            <Link href={`/candidates/${user.id}`} className="inline-block py-1 text-[15px] underline underline-offset-4 hover:text-brand">
               See it as employers do
             </Link>
           </div>
@@ -220,14 +220,14 @@ function Progress({ steps }: { steps: Step[] }) {
         const current = i === next;
         const body = (
           <>
-            <span className={`flex size-6 shrink-0 items-center justify-center text-[12px] tabular-nums ${s.done ? "bg-brand text-white" : current ? "border border-white text-white" : "border border-white/25 text-white/40"}`}>
+            <span className={`flex size-6 shrink-0 items-center justify-center text-[12px] tabular-nums ${s.done ? "bg-brand text-white" : current ? "border border-white text-white" : "border border-white/40 text-white/65"}`}>
               {s.done ? (
                 <svg aria-hidden width="11" height="9" viewBox="0 0 14 11"><path d="M1 5.5l4 4L13 1" fill="none" stroke="currentColor" strokeWidth="2.2" /></svg>
               ) : (
                 i + 1
               )}
             </span>
-            <span className={s.done ? "text-white/55" : current ? "text-white" : "text-white/40"}>
+            <span className={s.done ? "text-white/70" : current ? "text-white" : "text-white/65"}>
               {s.label}
               <span className="sr-only">{s.done ? " (done)" : current ? " (next)" : ""}</span>
             </span>

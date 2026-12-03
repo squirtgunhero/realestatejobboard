@@ -94,7 +94,7 @@ export function CardRail({ children, label }: { children: ReactNode; label: stri
       <ul
         ref={ref}
         aria-label={label}
-        className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-2 md:mx-0 md:scroll-px-0 md:px-0 [scrollbar-width:thin]"
+        className="relative -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-2 md:mx-0 md:scroll-px-0 md:px-0 [scrollbar-width:thin]"
       >
         {children}
       </ul>

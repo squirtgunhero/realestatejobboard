@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JobLedger, JobRow } from "@/components/job-row";
 import { FilterSelect } from "@/components/nav";
-import { Empty, SearchBar, SegmentMark } from "@/components/ui";
+import { Empty, SearchBar } from "@/components/ui";
 import { currentUser } from "@/lib/auth";
 import { SEGMENT_LABEL, SENIORITY_LABEL, WORKPLACE_LABEL } from "@/lib/format";
 import { getProfile, listJobs, matchesFor, segmentCounts } from "@/lib/queries";
@@ -51,7 +51,6 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
             <Tab href={href({ segment: undefined })} active={!sp.segment} count={total}>All roles</Tab>
             {(["brokerage", "executive", "proptech"] as const).map((s) => (
               <Tab key={s} href={href({ segment: s })} active={sp.segment === s} count={counts[s] ?? 0}>
-                <SegmentMark segment={s} size={6} />
                 {SEGMENT_LABEL[s]}
               </Tab>
             ))}
@@ -135,7 +134,7 @@ function Tab({ href, active, count, children }: { href: string; active: boolean;
       }`}
     >
       {children}
-      <span className={`tabular-nums ${active ? "text-white/60" : "text-white/35"}`}>{count}</span>
+      <span className={`tabular-nums ${active ? "text-white/80" : "text-white/60"}`}>{count}</span>
     </Link>
   );
 }

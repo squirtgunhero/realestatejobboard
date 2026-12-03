@@ -19,7 +19,7 @@ export function ApplyForm({ jobId, slug, company }: { jobId: string; slug: strin
               {company} will see your resume, your profile and how well you fit this role.
             </p>
             <details className="group mt-4">
-              <summary className="cursor-pointer list-none text-[15px] underline underline-offset-4 group-open:hidden [&::-webkit-details-marker]:hidden">
+              <summary className="cursor-pointer list-none py-1 text-[15px] underline underline-offset-4 group-open:hidden [&::-webkit-details-marker]:hidden">
                 Add a message
               </summary>
               <label htmlFor="note" className="label">

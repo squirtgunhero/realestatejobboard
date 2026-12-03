@@ -88,7 +88,7 @@ export default async function JobPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-[860px] px-5 md:px-8">
-      <Link href="/jobs" className="mt-8 inline-flex items-center gap-2 text-[14px] text-muted hover:text-ink">
+      <Link href="/jobs" className="mt-6 inline-flex min-h-11 items-center gap-2 text-[14px] text-muted hover:text-ink">
         <svg aria-hidden width="12" height="10" viewBox="0 0 12 10"><path d="M5 1L1 5l4 4M1 5h11" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg>
         All jobs
       </Link>
@@ -231,7 +231,7 @@ export default async function JobPage({ params }: Props) {
           <div aria-hidden className="h-16 md:hidden" />
           <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-white/10 bg-ink px-5 py-3 text-white md:hidden">
             <p className="text-[15px]">
-              <span className={`text-[20px] tabular-nums ${match && match.score >= 70 ? "text-brand" : ""}`}>{match?.score}%</span> fit
+              <span className={`text-[20px] tabular-nums ${match && match.score >= 70 ? "underline decoration-brand decoration-2 underline-offset-4" : ""}`}>{match?.score}%</span> fit
             </p>
             <Link href="#apply" className="btn-tape shrink-0 !py-3">Apply now</Link>
           </div>
@@ -252,16 +252,16 @@ function Section({ title, id, children }: { title: string; id?: string; children
 
 function Detail({ icon, label, values }: { icon: ReactNode; label: string; values: string[] }) {
   return (
-    <div className="flex gap-4">
-      <span className="mt-0.5 text-ink/60">{icon}</span>
-      <div>
-        <dt className="text-[16px] font-semibold">{label}</dt>
-        <dd className="mt-2 flex flex-wrap gap-2">
-          {values.map((v) => (
-            <span key={v} className="bg-paper px-3 py-1.5 text-[14.5px]">{v}</span>
-          ))}
-        </dd>
-      </div>
+    <div className="relative pl-10">
+      <dt className="text-[16px] font-semibold">
+        <span aria-hidden className="absolute top-0.5 left-0 text-ink/60">{icon}</span>
+        {label}
+      </dt>
+      <dd className="mt-2 flex flex-wrap gap-2">
+        {values.map((v) => (
+          <span key={v} className="bg-paper px-3 py-1.5 text-[14.5px]">{v}</span>
+        ))}
+      </dd>
     </div>
   );
 }

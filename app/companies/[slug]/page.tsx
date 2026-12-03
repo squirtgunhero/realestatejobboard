@@ -49,7 +49,7 @@ export default async function CompanyPage({ params }: Props) {
           {(website || Object.keys(company.links).length > 0) && (
             <div className="mt-8 flex flex-wrap items-baseline gap-x-5 gap-y-2 border-t border-white/12 pt-6">
               {website && (
-                <a href={company.website} target="_blank" rel="noopener noreferrer nofollow" className="text-[15px] underline decoration-white/30 underline-offset-4 hover:text-brand hover:decoration-brand">
+                <a href={company.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-block py-1 text-[15px] underline decoration-white/30 underline-offset-4 hover:text-brand hover:decoration-brand">
                   {website}
                 </a>
               )}

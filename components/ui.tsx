@@ -31,18 +31,9 @@ export function Wordmark({ className = "", height = 16, compact = false }: { cla
   );
 }
 
-/** Segment marker: square, diamond or circle, so segments differ by shape, not color. */
-export function SegmentMark({ segment, size = 8 }: { segment: string; size?: number }) {
-  const shape = segment === "executive" ? "rotate-45 scale-[0.8]" : segment === "proptech" ? "rounded-full" : "";
-  return <span aria-hidden className={`inline-block shrink-0 bg-current ${shape}`} style={{ width: size, height: size }} />;
-}
-
 export function SegmentTag({ segment }: { segment: string }) {
   return (
-    <span className="inline-flex items-center gap-2 text-[15px] text-current opacity-80">
-      <span className="text-brand"><SegmentMark segment={segment} size={7} /></span>
-      {SEGMENT_LABEL[segment]}
-    </span>
+    <span className="text-[15px] text-current opacity-80">{SEGMENT_LABEL[segment]}</span>
   );
 }
 
@@ -234,17 +225,9 @@ export function ScoreTape({ score, compact = false }: { score: number; compact?:
  */
 export function SkillTicks({ have, of, tone = "light" }: { have: number; of: number; tone?: "light" | "dark" }) {
   if (!of) return null;
-  const empty = tone === "dark" ? "bg-white/20" : "bg-ink/15";
   return (
-    <span className="inline-flex items-center gap-2" aria-label={`${have} of ${of} core skills`}>
-      <span aria-hidden className="flex gap-[3px]">
-        {Array.from({ length: of }, (_, i) => (
-          <span key={i} className={`h-2.5 w-[5px] ${i < have ? "bg-brand" : empty}`} />
-        ))}
-      </span>
-      <span className={`text-[13px] tabular-nums ${tone === "dark" ? "text-white/60" : "text-muted"}`}>
+    <span className={`text-[13px] tabular-nums ${tone === "dark" ? "text-white/70" : "text-muted"}`}>
         {have}/{of} skills
-      </span>
     </span>
   );
 }

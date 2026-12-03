@@ -7,7 +7,6 @@ import { LINK_SETS } from "@/lib/links";
 import { SKILLS } from "@/lib/match/taxonomy";
 import { ActionForm, Submit } from "./forms";
 import { LinkFields } from "./profile-bits";
-import { SegmentMark } from "./ui";
 
 export function CompanyForm({ company }: { company: Company | null }) {
   return (
@@ -95,8 +94,7 @@ export function JobForm({ job }: { job: Job | null }) {
                 {(["brokerage", "executive", "proptech"] as const).map((seg) => (
                   <label key={seg} className="cursor-pointer border border-ink/20 bg-surface p-4 has-checked:border-ink has-checked:ring-1 has-checked:ring-ink has-focus-visible:outline-2 has-focus-visible:outline-brand">
                     <input type="radio" name="segment" value={seg} defaultChecked={(v("segment") || "brokerage") === seg} className="sr-only" />
-                    <span className="flex items-center gap-2">
-                      <SegmentMark segment={seg} /> {SEGMENT_LABEL[seg]}
+                    <span className="flex items-center gap-2">{SEGMENT_LABEL[seg]}
                     </span>
                     <span className="mt-1 block text-sm leading-snug text-muted">{SEGMENT_BLURB[seg]}</span>
                   </label>

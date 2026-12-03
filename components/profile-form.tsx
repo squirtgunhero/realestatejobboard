@@ -7,7 +7,6 @@ import { SEGMENT_LABEL, SENIORITY_LABEL } from "@/lib/format";
 import { LINK_SETS } from "@/lib/links";
 import { ActionForm, Submit } from "./forms";
 import { LinkFields } from "./profile-bits";
-import { SegmentMark } from "./ui";
 
 type P = {
   name: string;
@@ -131,7 +130,6 @@ export function ProfileForm({ p }: { p: P }) {
               {(["brokerage", "executive", "proptech"] as const).map((s) => (
                 <label key={s} className="inline-flex cursor-pointer items-center gap-2 border border-ink/20 bg-surface px-4 py-2 has-checked:border-ink has-focus-visible:outline-2 has-focus-visible:outline-brand">
                   <input type="checkbox" name="segments" value={s} defaultChecked={p.segments.includes(s)} className="accent-ink" />
-                  <SegmentMark segment={s} size={9} />
                   <span className="text-[15px] font-medium">{SEGMENT_LABEL[s]}</span>
                 </label>
               ))}

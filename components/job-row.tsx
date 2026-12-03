@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { MatchResult } from "@/lib/match";
 import type { JobWithCompany } from "@/lib/queries";
 import { SEGMENT_LABEL, ago, salary, WORKPLACE_LABEL } from "@/lib/format";
-import { CompanyMark, CompanyName, Redactable, SegmentMark, SkillTicks } from "./ui";
+import { CompanyMark, CompanyName, Redactable, SkillTicks } from "./ui";
 
 /* Wide containers get aligned columns; narrow ones stack. Keyed to the ledger's width, not the viewport. */
 const COLS = "@3xl:grid-cols-[44px_minmax(0,1fr)_170px_130px_120px]";
@@ -44,7 +44,6 @@ export function JobRow({ job, match }: { job: JobWithCompany; match?: MatchResul
           <p className="mt-0.5 flex items-center gap-2.5 text-[14.5px] text-muted">
             <CompanyName company={job.company} className="truncate" />
             <span className="inline-flex shrink-0 items-center gap-1.5" title={SEGMENT_LABEL[job.segment]}>
-              <SegmentMark segment={job.segment} size={6} />
               <span className="sr-only @5xl:not-sr-only">{SEGMENT_LABEL[job.segment]}</span>
             </span>
           </p>

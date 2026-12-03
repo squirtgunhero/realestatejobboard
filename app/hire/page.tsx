@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SegmentMark } from "@/components/ui";
 import { SEGMENT_LABEL } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Hire on MAVERIX" };
@@ -49,8 +48,7 @@ export default function HirePage() {
       <section className="mt-20 grid gap-px border border-line bg-line md:grid-cols-3">
         {WHO.map(([seg, title, roles]) => (
           <div key={seg} className="bg-paper p-7">
-            <p className="flex items-center gap-2.5 text-[15px] text-brand">
-              <SegmentMark segment={seg} /> {SEGMENT_LABEL[seg]}
+            <p className="flex items-center gap-2.5 text-[15px] text-brand">{SEGMENT_LABEL[seg]}
             </p>
             <h2 className="mt-3 text-xl">{title}</h2>
             <ul className="mt-4 space-y-1.5 text-[15.5px]">

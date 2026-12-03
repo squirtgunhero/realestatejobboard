@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CompanyForm, PersonForm } from "@/components/employer-forms";
 import { ImagePicker } from "@/components/profile-bits";
-import { Avatar, CompanyMark, Empty, PageBand, SegmentMark } from "@/components/ui";
+import { Avatar, CompanyMark, Empty, PageBand } from "@/components/ui";
 import { imageUrl } from "@/lib/image-url";
 import { requireUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
@@ -127,8 +127,7 @@ function RoleTable({
               <Link href={`/employer/jobs/${job.id}`} className=" after:absolute after:inset-0 group-hover:underline group-hover:decoration-brand group-hover:underline-offset-4">
                 {job.title}
               </Link>
-              <p className="flex items-center gap-2 text-[15px] text-muted">
-                <SegmentMark segment={job.segment} size={8} /> {job.location}
+              <p className="flex items-center gap-2 text-[15px] text-muted">{job.location}
               </p>
             </div>
             <p className="text-[15px]">

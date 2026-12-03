@@ -33,11 +33,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           Skip to content
         </a>
         <header className="sticky top-0 z-40 border-b border-white/10 bg-ink text-white">
-          <div className="mx-auto flex h-[68px] max-w-[1240px] items-center gap-4 px-5 md:px-8">
-            <Link href="/" aria-label="MAVERIX Careers home" className="shrink-0">
+          <div className="mx-auto flex h-[68px] max-w-[1240px] items-center gap-3 px-4 sm:gap-4 sm:px-5 md:px-8">
+            <Link href="/" aria-label="MAVERIX Careers home" className="shrink-0 max-[400px]:[&_svg]:h-[12px] max-[400px]:[&_svg]:w-auto">
               <Wordmark height={15} compact />
             </Link>
-            <nav className="ml-auto flex items-center gap-4 sm:gap-7" aria-label="Main">
+            <nav className="ml-auto flex items-center gap-3 sm:gap-7 max-[400px]:[&_.meta]:tracking-[0.16em]" aria-label="Main">
               <NavLink href="/jobs" className="max-sm:hidden">Jobs</NavLink>
               {user ? (
                 <>
@@ -56,7 +56,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               ) : (
                 <>
                   <NavLink href="/signin">Sign in</NavLink>
-                  <Link href="/signup?role=employer" className="btn shrink-0 border border-brand !px-3 !py-2 text-[11px] text-brand hover:bg-brand hover:text-white sm:!px-5 sm:!py-2.5">
+                  <Link href="/signup?role=employer" className="btn shrink-0 border border-brand !px-3 !py-2 text-[11px] text-white hover:bg-brand sm:!px-5 sm:!py-2.5">
                     Post a job
                   </Link>
                 </>
@@ -80,7 +80,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <FooterCol title="MAVERIX" links={[["https://maverixadvisory.com", "MAVERIX Advisory"], ["https://maverixadvisory.com/solutions", "Solutions"], ["https://maverixadvisory.com/about", "About"]]} />
           </div>
           <div className="mx-auto max-w-[1240px] border-t border-white/10 px-5 py-6 md:px-8">
-            <p className="text-[13px] text-white/45">{new Date().getFullYear()} © MAVERIX. All rights reserved</p>
+            <p className="text-[13px] text-white/60">{new Date().getFullYear()} © MAVERIX. All rights reserved</p>
           </div>
         </footer>
       </body>
@@ -91,7 +91,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
   return (
     <div>
-      <p className="text-[14px] text-white/45">{title}</p>
+      <p className="text-[14px] text-white/60">{title}</p>
       <ul className="mt-4 space-y-2.5">
         {links.map(([href, label]) => (
           <li key={href}>

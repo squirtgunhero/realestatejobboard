@@ -94,7 +94,7 @@ export default async function Home() {
                         <Redactable text={t} />
                       </span>
                     ))}
-                    {titles.length > 5 && <span className="text-white/40"> and {titles.length - 5} more</span>}
+                    {titles.length > 5 && <span className="text-white/65"> and {titles.length - 5} more</span>}
                   </span>
                   <span className="text-[16px] whitespace-nowrap text-white/80 tabular-nums group-hover:text-white">
                     {counts[s] ?? 0} open {counts[s] === 1 ? "role" : "roles"}
