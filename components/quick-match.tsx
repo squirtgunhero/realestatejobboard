@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { quickMatch, type QuickMatch } from "@/app/actions";
 import { CompanyName, Redactable, SkillTicks } from "./ui";
 
-const SAMPLE = `Office Manager, Coastal Living Realty — 2018 to Present
+const SAMPLE = `Office Manager, Coastal Living Realty, 2018 to Present
 Run a 60-agent office: agent onboarding, MLS access, Follow Up Boss setup.
 Process commission disbursements with accounting in QuickBooks.
 Licensed real estate salesperson.`;

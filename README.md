@@ -40,8 +40,8 @@ Pictures are PNG, JPG or WebP up to 2 MB, checked by their bytes (SVG is refused
 
 `lib/match/` is plain TypeScript with no external services:
 
-- `taxonomy.ts` — about 70 real-estate skills with aliases (SkySlope, designated broker, P&L ownership, RESO/IDX, commission administration…).
-- `index.ts` — reads a resume (skills, years from date ranges, seniority from titles bounded by experience) and scores it against each job:
+- `taxonomy.ts`: about 70 real-estate skills with aliases (SkySlope, designated broker, P&L ownership, RESO/IDX, commission administration…).
+- `index.ts`: reads a resume (skills, years from date ranges, seniority from titles bounded by experience) and scores it against each job:
   - 50% weighted skill coverage of the job's skills
   - 25% TF-IDF similarity between resume and posting, using all open jobs as the corpus
   - 15% seniority fit

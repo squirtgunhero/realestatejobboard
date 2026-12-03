@@ -385,13 +385,13 @@ const candidates = [
     resume: `Dana Ortiz
 Austin, TX
 
-Transaction Coordinator, Lakeview Realty Group — 2019 to Present
+Transaction Coordinator, Lakeview Realty Group, 2019 to Present
 - Manage contract-to-close for 400+ residential files a year across 25 agents in SkySlope and Dotloop
 - Run compliance review on every file before commission disbursement; cut missing-document rate from 18% to 3%
 - Coordinate escrow, title and lender deadlines; prepare closing packages
 - Licensed Texas real estate salesperson
 
-Office Assistant, Hill Country Homes — 2016 to 2019
+Office Assistant, Hill Country Homes, 2016 to 2019
 - Front desk, listing input in the MLS, agent onboarding paperwork
 - Built listing flyers in Canva
 
@@ -408,13 +408,13 @@ Skills: SkySlope, Dotloop, Matrix MLS, Follow Up Boss, Google Workspace, Excel`,
     resume: `Morgan Hale
 Denver, CO
 
-Chief Operating Officer, Summit Brokerage Partners — 2016 to Present
+Chief Operating Officer, Summit Brokerage Partners, 2016 to Present
 - Own the full P&L across 18 offices and 900 agents in three states
 - Led three acquisitions and post-merger integration of systems, compliance and brand
 - Board reporting with the CFO; built the operating plan and OKRs
 - Grew agent count 60% through agent recruiting and retention programs
 
-Regional Director, Front Range Realty — 2009 to 2016
+Regional Director, Front Range Realty, 2009 to 2016
 - Managing broker for 6 offices; franchise operations and agent coaching
 
 Designated broker, Colorado. CRB designation.`,
@@ -430,12 +430,12 @@ Designated broker, Colorado. CRB designation.`,
     resume: `Sam Whitaker
 Brooklyn, NY
 
-Senior Software Engineer, Homefront Search — 2020 to Present
+Senior Software Engineer, Homefront Search, 2020 to Present
 - Built ingestion for 120 MLS feeds using RESO Web API and RETS in Python
 - Designed listing data normalization; Postgres, SQL and Snowflake on AWS
 - Led migration of IDX search to TypeScript services
 
-Software Engineer, Ledgerly — 2017 to 2020
+Software Engineer, Ledgerly, 2017 to 2020
 - Payments ledger in Node.js and TypeScript; REST APIs and webhooks; SOC 2 work`,
   },
 ];

@@ -135,7 +135,7 @@ function RoleTable({
               <span className="font-medium tabular-nums">{applicants}</span>
               {fresh > 0 && <span className="ml-2 bg-brand px-2 py-0.5 text-xs text-white">{fresh} new</span>}
             </p>
-            <p className={`text-[15px] font-medium tabular-nums ${best && best >= 70 ? "text-brand-deep" : ""}`}>{best != null ? `${best}%` : "—"}</p>
+            <p className={`text-[15px] font-medium tabular-nums ${best && best >= 70 ? "text-brand-deep" : ""}`}>{best != null ? `${best}%` : "None"}</p>
             <p className="text-[15px] text-muted">{ago(job.createdAt)}</p>
           </li>
         ))}

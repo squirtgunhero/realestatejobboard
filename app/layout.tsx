@@ -17,7 +17,7 @@ const description =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: "MAVERIX Careers — Jobs in real estate", template: "%s | MAVERIX Careers" },
+  title: { default: "MAVERIX Careers: Jobs in real estate", template: "%s | MAVERIX Careers" },
   description,
   openGraph: { type: "website", siteName: "MAVERIX Careers", description, images: [shareImage] },
   twitter: { card: "summary_large_image", images: [shareImage.url] },
