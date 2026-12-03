@@ -113,6 +113,17 @@ export const applications = sqliteTable(
   (t) => [uniqueIndex("applications_job_user").on(t.jobId, t.userId)],
 );
 
+/** Roles a member bookmarked to come back to. */
+export const savedJobs = sqliteTable(
+  "saved_jobs",
+  {
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    jobId: text("job_id").notNull().references(() => jobs.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("saved_jobs_user_job").on(t.userId, t.jobId)],
+);
+
 export type User = typeof users.$inferSelect;
 export type Company = typeof companies.$inferSelect;
 export type Job = typeof jobs.$inferSelect;

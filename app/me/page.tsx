@@ -26,7 +26,7 @@ export default async function MePage() {
   const profile = await getProfile(user.id);
   const hasResume = !!profile?.resumeText;
 
-  const [jobs, scores, apps] = await Promise.all([
+  const [jobs, scores, apps, saved] = await Promise.all([
     listJobs(),
     hasResume ? matchesFor(profile!) : Promise.resolve(null),
     db
@@ -36,6 +36,14 @@ export default async function MePage() {
       .innerJoin(schema.companies, eq(schema.companies.id, schema.jobs.companyId))
       .where(eq(schema.applications.userId, user.id))
       .orderBy(desc(schema.applications.createdAt))
+      .all(),
+    db
+      .select({ job: schema.jobs, company: schema.companies, savedAt: schema.savedJobs.createdAt })
+      .from(schema.savedJobs)
+      .innerJoin(schema.jobs, eq(schema.jobs.id, schema.savedJobs.jobId))
+      .innerJoin(schema.companies, eq(schema.companies.id, schema.jobs.companyId))
+      .where(eq(schema.savedJobs.userId, user.id))
+      .orderBy(desc(schema.savedJobs.createdAt))
       .all(),
   ]);
 
@@ -147,6 +155,26 @@ export default async function MePage() {
               <div className="mt-6 border-t border-ink/12 pt-5">
                 <ResumeUpload hasResume />
               </div>
+            </section>
+          )}
+
+          {saved.length > 0 && (
+            <section>
+              <h2 className="border-b border-ink pb-3 text-lg">Saved roles</h2>
+              <ul>
+                {saved.map(({ job, company, savedAt }) => (
+                  <li key={job.id} className="border-b border-ink/12 py-4">
+                    <Link href={`/jobs/${job.slug}`} className="hover:underline hover:decoration-brand hover:underline-offset-4">
+                      {job.title}
+                    </Link>
+                    <p className="text-[15px] text-muted">{company.name}</p>
+                    <p className="mt-1 flex justify-between text-sm text-muted">
+                      <span>{job.status === "open" ? job.location : "No longer taking applications"}</span>
+                      <span>{ago(savedAt)}</span>
+                    </p>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 

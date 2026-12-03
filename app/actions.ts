@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { endSession, hashPassword, requireUser, startSession, verifyPassword } from "@/lib/auth";
+import { currentUser, endSession, hashPassword, requireUser, startSession, verifyPassword } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { EMPLOYMENT, SEGMENTS, SENIORITY, WORKPLACE } from "@/lib/db/schema";
 import { slugify } from "@/lib/format";
@@ -183,6 +183,18 @@ export async function applyToJob(_: FormState, fd: FormData): Promise<FormState>
   revalidatePath(`/jobs/${slug}`);
   revalidatePath("/me");
   return { ok: "Applied" };
+}
+
+/** Saves a role to come back to, or un-saves it. Returns the new state. */
+export async function toggleSavedJob(jobId: string, slug: string): Promise<{ saved: boolean } | { signIn: string }> {
+  const user = await currentUser();
+  if (!user) return { signIn: `/signin?next=${encodeURIComponent(`/jobs/${slug}`)}` };
+  const where = and(eq(schema.savedJobs.userId, user.id), eq(schema.savedJobs.jobId, jobId));
+  const existing = await db.select().from(schema.savedJobs).where(where).get();
+  if (existing) await db.delete(schema.savedJobs).where(where);
+  else await db.insert(schema.savedJobs).values({ userId: user.id, jobId }).onConflictDoNothing();
+  revalidatePath("/me");
+  return { saved: !existing };
 }
 
 /* ---------- Employers ---------- */

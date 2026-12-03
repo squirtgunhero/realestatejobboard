@@ -57,31 +57,19 @@
     the same way the job list is set.
   */
   .prose-job {
-    @apply grid gap-x-10 md:grid-cols-[170px_minmax(0,1fr)];
+    @apply max-w-[70ch] text-[17px] leading-[1.6] text-ink/85;
   }
-  .prose-job > * {
-    @apply md:col-start-2;
-  }
-  .prose-job > p:first-child {
-    @apply mb-6 text-[18px] leading-[1.6] text-ink md:col-span-2 md:col-start-1;
-  }
-  .prose-job h2 {
-    @apply mt-8 border-t border-ink pt-3.5 text-[16px] leading-snug font-normal text-ink md:col-start-1 md:mt-0 md:mb-10;
-  }
-  .prose-job h2 + * {
-    @apply md:border-t md:border-ink;
+  .prose-job h3 {
+    @apply mt-7 mb-2 text-[17px] font-semibold text-ink first:mt-0;
   }
   .prose-job p {
-    @apply max-w-[68ch] py-3 text-[17px] leading-[1.6] text-ink/85;
-  }
-  .prose-job h2 + p {
-    @apply md:mb-10;
+    @apply mb-4;
   }
   .prose-job ul {
-    @apply mb-10 max-w-[68ch];
+    @apply mb-5 list-disc space-y-1.5 pl-5 marker:text-ink/50;
   }
-  .prose-job li {
-    @apply border-b border-ink/10 py-3 text-[17px] leading-[1.55] text-ink/85;
+  .prose-job strong {
+    @apply font-semibold text-ink;
   }
 }
 

@@ -133,10 +133,10 @@ const jobs: Row[] = [
     `Northline has doubled in four years. Our CEO now needs a COO to own how the company runs, so she can focus on recruiting leaders and capital.
 
 ## What you'll own
-- The full operating P&L across 22 offices in Colorado, Utah, Idaho and Montana
-- Post-merger integration for acquisitions: systems, compliance, people and brand
-- Transaction services, compliance, marketing and technology teams (about 60 people)
-- Monthly board reporting with our CFO
+- **Operations:** the full operating P&L across 22 offices in Colorado, Utah, Idaho and Montana
+- **Acquisitions:** integrating each one, from systems and compliance to people and brand
+- **Teams:** transaction services, compliance, marketing and technology (about 60 people)
+- **Board:** monthly reporting with our CFO
 
 ## What we're looking for
 - Ten or more years leading multi-office brokerage operations, with P&L ownership
@@ -430,7 +430,7 @@ Software Engineer, Ledgerly — 2017 to 2020
 
 async function main() {
   console.log("Resetting tables…");
-  for (const t of [schema.applications, schema.jobs, schema.images, schema.companies, schema.profiles, schema.sessions, schema.users]) {
+  for (const t of [schema.savedJobs, schema.applications, schema.jobs, schema.images, schema.companies, schema.profiles, schema.sessions, schema.users]) {
     await db.delete(t);
   }
 

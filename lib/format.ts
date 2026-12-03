@@ -60,6 +60,21 @@ export function salary(min: number | null, max: number | null): string | null {
   return null;
 }
 
+export const EMPLOYMENT_LABEL: Record<string, string> = {
+  "full-time": "Full time",
+  "part-time": "Part time",
+  contract: "Contract",
+};
+
+/** Pay written out in full for a job page: "$52,000 to $64,000 a year". */
+export function salaryLong(min: number | null, max: number | null): string | null {
+  const f = (n: number) => `$${n.toLocaleString("en-US")}`;
+  if (min && max) return `${f(min)} to ${f(max)} a year`;
+  if (min) return `From ${f(min)} a year`;
+  if (max) return `Up to ${f(max)} a year`;
+  return null;
+}
+
 export function ago(date: Date, now = Date.now()): string {
   const days = Math.floor((now - date.getTime()) / 864e5);
   if (days <= 0) return "Today";

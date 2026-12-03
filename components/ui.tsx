@@ -159,13 +159,16 @@ export function Avatar({
 /** Who's hiring: the person who posts the company's roles. */
 export function HiringContact({
   person,
+  bare = false,
 }: {
   person: { id: string; name: string; title: string; links: Links; photoVersion: number | null };
+  /** Leave out the rule and label, for a section that already has its own heading. */
+  bare?: boolean;
 }) {
   return (
-    <div className="self-start border-t border-ink pt-5">
-      <p className="text-[15px] text-muted">Hiring contact</p>
-      <div className="mt-4 flex items-center gap-4">
+    <div className={bare ? "" : "self-start border-t border-ink pt-5"}>
+      {!bare && <p className="text-[15px] text-muted">Hiring contact</p>}
+      <div className={`${bare ? "" : "mt-4 "}flex items-center gap-4`}>
         <Avatar person={person} size={56} />
         <div className="min-w-0">
           <p className="text-[17px]">{person.name}</p>
@@ -247,17 +250,28 @@ export function SkillTicks({ have, of, tone = "light" }: { have: number; of: num
 }
 
 /** Minimal formatter for job descriptions: "## " headings, "- " bullets, paragraphs. */
+/** Job text with **bold** lead-ins, still blurring redacted company mentions. */
+function Rich({ text }: { text: string }) {
+  const parts = text.split(/\*\*(.+?)\*\*/g);
+  if (parts.length === 1) return <Redactable text={text} />;
+  return (
+    <>
+      {parts.map((part, i) => (i % 2 ? <strong key={i}><Redactable text={part} /></strong> : <Redactable key={i} text={part} />))}
+    </>
+  );
+}
+
 export function Description({ text }: { text: string }) {
   const blocks: ReactNode[] = [];
   let list: string[] = [];
   let para: string[] = [];
   const flush = () => {
-    if (para.length) blocks.push(<p key={blocks.length}><Redactable text={para.join(" ")} /></p>);
+    if (para.length) blocks.push(<p key={blocks.length}><Rich text={para.join(" ")} /></p>);
     if (list.length)
       blocks.push(
         <ul key={blocks.length}>
           {list.map((li, i) => (
-            <li key={i}><Redactable text={li} /></li>
+            <li key={i}><Rich text={li} /></li>
           ))}
         </ul>,
       );
@@ -270,7 +284,7 @@ export function Description({ text }: { text: string }) {
       flush();
     } else if (line.startsWith("## ")) {
       flush();
-      blocks.push(<h2 key={blocks.length}><Redactable text={line.slice(3)} /></h2>);
+      blocks.push(<h3 key={blocks.length}><Redactable text={line.slice(3)} /></h3>);
     } else if (/^[-*•]\s+/.test(line)) {
       if (para.length) flush();
       list.push(line.replace(/^[-*•]\s+/, ""));
