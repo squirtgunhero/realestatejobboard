@@ -22,8 +22,14 @@ async function connect(): Promise<DB> {
     });
     return drizzlePg(client, { schema });
   }
-  if (process.env.NODE_ENV === "production" && process.env.VERCEL)
-    throw new Error("DATABASE_URL must point at Postgres in production.");
+  if (process.env.NODE_ENV === "production" && process.env.VERCEL) {
+    const missing = () => {
+      throw new Error("DATABASE_URL must point at Postgres in production. Set it in the Vercel project's environment variables.");
+    };
+    // The build never queries the database, so let it finish; any real use fails with a clear message.
+    if (process.env.NEXT_PHASE === "phase-production-build") return new Proxy({} as DB, { get: (_, key) => (key === "then" ? undefined : missing()) });
+    missing();
+  }
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");
   const dir = url?.startsWith("pglite:") ? url.slice("pglite:".length) : "./.pglite";
