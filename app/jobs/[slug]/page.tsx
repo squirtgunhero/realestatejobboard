@@ -81,7 +81,7 @@ export default async function JobPage({ params }: Props) {
         <p className="mt-6 max-w-2xl text-[19px] leading-normal text-white/70"><Redactable text={job.summary} /></p>
         <div className="mt-8 flex flex-wrap items-center gap-6">
           <SegmentTag segment={job.segment} />
-          {job.status === "closed" && <p className="meta border border-white/40 px-3 py-1.5 text-[11px]">No longer taking applications</p>}
+          {job.status === "closed" && <p className="border border-white/40 px-3 py-1.5 text-[14px]">No longer taking applications</p>}
         </div>
       </div>
     </header>
@@ -89,21 +89,22 @@ export default async function JobPage({ params }: Props) {
     <div className="mx-auto max-w-[1240px] px-5 md:px-8">
       <div className="grid gap-12 pt-12 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16">
         <div>
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-7 border-b border-ink/12 pb-8 sm:grid-cols-3">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3">
             {facts.map(([k, v]) => (
               <div key={k}>
-                <dt className="meta text-[11px] text-muted">{k}</dt>
-                <dd className="mt-2 text-[17px]">{v}</dd>
+                <dt className="text-[14px] text-muted">{k}</dt>
+                <dd className="mt-1 text-[17px]">{v}</dd>
               </div>
             ))}
           </dl>
-          <div className="pt-2">
+          <div className="pt-8">
             <Description text={job.description} />
           </div>
           {job.skills.length > 0 && (
-            <div className="mt-10">
-              <h2 className="meta text-[13px] text-brand">Skills this role calls for</h2>
-              <ul className="mt-4 flex flex-wrap gap-2">
+            <div className="grid gap-x-10 md:grid-cols-[170px_minmax(0,1fr)]">
+              <h2 className="border-t border-ink pt-3.5 text-[16px] leading-snug">Skills it calls for</h2>
+              <div className="pt-4 md:border-t md:border-ink">
+              <ul className="flex flex-wrap gap-2">
                 {job.skills.map((s) => {
                   const have = match?.matched.includes(s);
                   return (
@@ -116,7 +117,8 @@ export default async function JobPage({ params }: Props) {
                   );
                 })}
               </ul>
-              {match && <p className="mt-2 text-sm text-muted">Highlighted skills appear on your resume.</p>}
+              {match && <p className="mt-3 text-sm text-muted">Skills in red are on your resume.</p>}
+              </div>
             </div>
           )}
         </div>

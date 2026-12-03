@@ -51,21 +51,37 @@
     letter-spacing: -0.025em;
     line-height: 1.04;
   }
+  /*
+    Job descriptions read like a spec sheet: each section's name sits in a
+    narrow left column, its points run beside it as rows split by hairlines,
+    the same way the job list is set.
+  */
+  .prose-job {
+    @apply grid gap-x-10 md:grid-cols-[170px_minmax(0,1fr)];
+  }
+  .prose-job > * {
+    @apply md:col-start-2;
+  }
+  .prose-job > p:first-child {
+    @apply mb-6 text-[18px] leading-[1.6] text-ink md:col-span-2 md:col-start-1;
+  }
   .prose-job h2 {
-    @apply mt-10 mb-3 text-[13px] font-normal tracking-[0.3em] text-brand uppercase;
+    @apply mt-8 border-t border-ink pt-3.5 text-[16px] leading-snug font-normal text-ink md:col-start-1 md:mt-0 md:mb-10;
+  }
+  .prose-job h2 + * {
+    @apply md:border-t md:border-ink;
   }
   .prose-job p {
-    @apply my-3 max-w-[68ch] text-[17px] leading-[1.65] text-ink/85;
+    @apply max-w-[68ch] py-3 text-[17px] leading-[1.6] text-ink/85;
+  }
+  .prose-job h2 + p {
+    @apply md:mb-10;
   }
   .prose-job ul {
-    @apply my-3 max-w-[68ch] space-y-2.5;
+    @apply mb-10 max-w-[68ch];
   }
   .prose-job li {
-    @apply relative pl-6 text-[17px] leading-[1.6] text-ink/85;
-  }
-  .prose-job li::before {
-    content: "";
-    @apply absolute top-[0.8em] left-0 h-px w-3 bg-brand;
+    @apply border-b border-ink/10 py-3 text-[17px] leading-[1.55] text-ink/85;
   }
 }
 
@@ -108,9 +124,9 @@
   @apply btn border border-current text-current hover:border-brand hover:text-brand;
 }
 
-/* Text link in the MAVERIX style: tracked caps over a thin rule. */
+/* A text link that leads somewhere: plain words over a thin rule. */
 @utility link-rule {
-  @apply inline-block border-b border-current pb-1.5 text-[12px] tracking-[0.25em] uppercase hover:border-brand hover:text-brand;
+  @apply inline-block border-b border-current/40 pb-0.5 text-[15px] transition-colors hover:border-brand hover:text-brand;
 }
 
 /* The one orchestrated moment: the red leg of the R draws across the hero. */

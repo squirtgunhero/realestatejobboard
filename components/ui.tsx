@@ -39,8 +39,8 @@ export function SegmentMark({ segment, size = 8 }: { segment: string; size?: num
 
 export function SegmentTag({ segment }: { segment: string }) {
   return (
-    <span className="meta inline-flex items-center gap-2.5 text-brand">
-      <SegmentMark segment={segment} size={7} />
+    <span className="inline-flex items-center gap-2 text-[15px] text-current opacity-80">
+      <span className="text-brand"><SegmentMark segment={segment} size={7} /></span>
       {SEGMENT_LABEL[segment]}
     </span>
   );
@@ -216,7 +216,7 @@ export function ScoreTape({ score, compact = false }: { score: number; compact?:
           {score}
           <span className={compact ? "text-[13px]" : "text-[22px]"}>%</span>
         </span>
-        {!compact && <span className="meta text-muted">Fit</span>}
+        {!compact && <span className="text-[15px] text-muted">fit</span>}
       </div>
       <div className={`mt-2 w-full bg-ink/12 ${compact ? "h-px" : "h-[2px]"}`}>
         <div className={`fill-in h-full ${strong ? "bg-brand" : "bg-ink/60"}`} style={{ width: `${score}%` }} />

@@ -1,12 +1,20 @@
 import Link from "next/link";
 import { JobLedger, JobRow } from "@/components/job-row";
 import { QuickMatch } from "@/components/quick-match";
-import { SearchBar, SegmentMark, SkillTicks } from "@/components/ui";
-import { SEGMENT_BLURB, SEGMENT_LABEL } from "@/lib/format";
+import { Redactable, SearchBar } from "@/components/ui";
+import { SEGMENT_LABEL } from "@/lib/format";
 import { currentUser } from "@/lib/auth";
 import { listJobs, segmentCounts } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
+
+/** A worked example of the score, matching the weights in lib/match (50/25/15/10). */
+const SCORE_PARTS = [
+  ["Skills", "5 of 6 core skills, including escrow and closing, and notary", 42, 50],
+  ["Resume language", "Reads much like the posting", 19, 25],
+  ["Level", "Senior, and so is the role", 15, 15],
+  ["Location", "Lives near Scottsdale, where the role is", 10, 10],
+] as const;
 
 const POPULAR = [
   ["Transaction coordinator", "q=transaction+coordinator"],
@@ -17,7 +25,8 @@ const POPULAR = [
 ] as const;
 
 export default async function Home() {
-  const [jobs, counts, user] = await Promise.all([listJobs({}, 8), segmentCounts(), currentUser()]);
+  const [all, counts, user] = await Promise.all([listJobs(), segmentCounts(), currentUser()]);
+  const jobs = all.slice(0, 8);
   const signedIn = !!user;
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
 
@@ -68,20 +77,33 @@ export default async function Home() {
       </section>
 
       <section className="bg-oxblood text-white" aria-label="Browse by segment">
-        <div className="mx-auto grid max-w-[1240px] md:grid-cols-3">
-          {(["brokerage", "executive", "proptech"] as const).map((s, i) => (
-            <div key={s} className={`px-5 py-14 md:px-8 ${i > 0 ? "border-t border-white/12 md:border-t-0 md:border-l" : ""}`}>
-              <p className="flex items-center gap-3 text-[26px] leading-tight">
-                <SegmentMark segment={s} size={9} />
-                {SEGMENT_LABEL[s]}
-              </p>
-              <p className="mt-4 max-w-[36ch] text-[15.5px] leading-relaxed text-white/65">{SEGMENT_BLURB[s]}</p>
-              <Link href={`/jobs?segment=${s}`} className="link-rule mt-8 text-white">
-                {counts[s] ?? 0} open {counts[s] === 1 ? "role" : "roles"}
-              </Link>
-            </div>
-          ))}
-        </div>
+        <ul className="mx-auto max-w-[1240px] px-5 py-6 md:px-8">
+          {(["brokerage", "executive", "proptech"] as const).map((s) => {
+            const titles = [...new Set(all.filter((j) => j.segment === s).map((j) => j.title))];
+            return (
+              <li key={s} className="border-b border-white/12 last:border-b-0">
+                <Link
+                  href={`/jobs?segment=${s}`}
+                  className="group grid gap-x-10 gap-y-1.5 py-6 md:grid-cols-[240px_minmax(0,1fr)_auto] md:items-baseline"
+                >
+                  <span className="text-[24px] leading-tight group-hover:text-brand">{SEGMENT_LABEL[s]}</span>
+                  <span className="line-clamp-2 text-[16px] leading-relaxed text-white/60">
+                    {titles.slice(0, 5).map((t, i) => (
+                      <span key={t}>
+                        {i > 0 && <span className="text-white/30"> / </span>}
+                        <Redactable text={t} />
+                      </span>
+                    ))}
+                    {titles.length > 5 && <span className="text-white/40"> and {titles.length - 5} more</span>}
+                  </span>
+                  <span className="text-[16px] whitespace-nowrap text-white/80 tabular-nums group-hover:text-white">
+                    {counts[s] ?? 0} open {counts[s] === 1 ? "role" : "roles"}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <section className="mx-auto max-w-[1240px] px-5 pt-24 md:px-8">
@@ -104,51 +126,43 @@ export default async function Home() {
       </section>
 
       <section className="mx-auto mt-28 max-w-[1240px] px-5 md:px-8">
-        <div className="grid gap-12 bg-paper px-6 py-14 md:px-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="grid gap-12 bg-paper px-6 py-14 md:px-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
           <div>
-            <h2 className="display text-[clamp(2rem,3.6vw,2.9rem)]">How the fit score reads you</h2>
-            <div className="mt-10 max-w-sm border-t border-ink pt-5" aria-hidden>
-              <div className="flex items-baseline justify-between">
-                <span className="text-[17px]">Escrow Officer</span>
-                <span className="text-[34px] leading-none tracking-[-0.02em] text-brand tabular-nums">
-                  86<span className="text-[16px]">%</span>
-                </span>
-              </div>
-              <div className="mt-3">
-                <SkillTicks have={5} of={6} />
-              </div>
-              <p className="mt-3 text-[14px] text-muted">Covers 5 of 6 core skills, including escrow and closing, notary and title and settlement.</p>
-            </div>
+            <h2 className="display text-[clamp(2rem,3.6vw,2.9rem)]">How a fit score adds up</h2>
+            <p className="mt-5 max-w-[42ch] text-[17px] leading-relaxed text-ink/80">
+              It reads your resume the way a hiring manager in real estate would. It knows SkySlope from Salesforce and a
+              designated broker from a licensed agent, and it shows its working, so you know what to add or what to ask about.
+            </p>
+            <p className="mt-4 max-w-[42ch] text-[17px] leading-relaxed text-ink/80">
+              Employers see the same score on every applicant.
+            </p>
           </div>
-          <div className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
-            <div>
-              <h3 className="text-[18px]">It speaks real estate</h3>
-              <p className="mt-2 leading-relaxed text-muted">
-                It knows SkySlope from Salesforce, a designated broker from a licensed agent, and what &ldquo;owned the
-                P&amp;L across 12 offices&rdquo; means. More than 70 real estate skills, plus the tools that go with them.
+          <div>
+            <div className="flex items-baseline justify-between border-b border-ink pb-4">
+              <p className="text-[19px]">
+                Escrow Officer <span className="text-muted">for a candidate in Phoenix</span>
+              </p>
+              <p className="text-[40px] leading-none tracking-[-0.02em] text-brand tabular-nums">
+                86<span className="text-[18px]">%</span>
               </p>
             </div>
-            <div>
-              <h3 className="text-[18px]">Half the score is skills</h3>
-              <p className="mt-2 leading-relaxed text-muted">
-                The rest weighs how closely your experience reads like the posting, whether your level fits the role, and
-                where you can work.
-              </p>
-            </div>
-            <div>
-              <h3 className="text-[18px]">You see the reasons</h3>
-              <p className="mt-2 leading-relaxed text-muted">
-                Every score lists the skills you cover and the ones you&rsquo;re missing, so you know what to add to your
-                profile, or what to ask about.
-              </p>
-            </div>
-            <div>
-              <h3 className="text-[18px]">Employers see it too</h3>
-              <p className="mt-2 leading-relaxed text-muted">
-                Applicants arrive ranked. Hiring teams can also find strong matches who haven&rsquo;t applied yet, if
-                those candidates have chosen to be visible.
-              </p>
-            </div>
+            <table className="w-full text-left text-[16px]">
+              <caption className="sr-only">How the 86% fit score is made up</caption>
+              <thead className="sr-only">
+                <tr><th>Part</th><th>What it found</th><th>Points</th></tr>
+              </thead>
+              <tbody>
+                {SCORE_PARTS.map(([part, found, got, of]) => (
+                  <tr key={part} className="border-b border-ink/10 align-baseline">
+                    <th scope="row" className="w-[34%] py-3.5 pr-4 font-normal">{part}</th>
+                    <td className="py-3.5 pr-4 text-muted">{found}</td>
+                    <td className="py-3.5 text-right whitespace-nowrap tabular-nums">
+                      {got} <span className="text-muted">of {of}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </section>

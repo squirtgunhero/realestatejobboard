@@ -56,7 +56,7 @@ export default async function EmployerJobPage({
     <>
     <header className="bg-ink text-white">
       <div className="mx-auto max-w-[1240px] px-5 pt-10 pb-14 md:px-8">
-        <Link href="/employer" className="link-rule text-[11px] text-white/60">Your roles</Link>
+        <Link href="/employer" className="link-rule text-white/60">Your roles</Link>
         <div className="mt-10 flex flex-wrap items-end justify-between gap-8">
           <div>
             <SegmentTag segment={job.segment} />

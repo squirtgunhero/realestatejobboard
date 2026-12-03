@@ -49,7 +49,7 @@ export default function HirePage() {
       <section className="mt-20 grid gap-px border border-line bg-line md:grid-cols-3">
         {WHO.map(([seg, title, roles]) => (
           <div key={seg} className="bg-paper p-7">
-            <p className="meta flex items-center gap-2.5 text-[11px] text-brand">
+            <p className="flex items-center gap-2.5 text-[15px] text-brand">
               <SegmentMark segment={seg} /> {SEGMENT_LABEL[seg]}
             </p>
             <h2 className="mt-3 text-xl">{title}</h2>

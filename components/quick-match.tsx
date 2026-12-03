@@ -35,7 +35,7 @@ export function QuickMatch() {
           </button>
           <button
             type="button"
-            className="link-rule text-[11px] text-white/70"
+            className="link-rule text-white/70"
             onClick={(e) => {
               const ta = (e.currentTarget.form as HTMLFormElement).elements.namedItem("text") as HTMLTextAreaElement;
               ta.value = SAMPLE;

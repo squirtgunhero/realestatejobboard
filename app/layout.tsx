@@ -82,7 +82,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <FooterCol title="MAVERIX" links={[["https://maverixadvisory.com", "MAVERIX Advisory"], ["https://maverixadvisory.com/solutions", "Solutions"], ["https://maverixadvisory.com/about", "About"]]} />
           </div>
           <div className="mx-auto max-w-[1240px] border-t border-white/10 px-5 py-6 md:px-8">
-            <p className="meta text-[11px] text-white/50">{new Date().getFullYear()} © MAVERIX. All rights reserved</p>
+            <p className="text-[13px] text-white/45">{new Date().getFullYear()} © MAVERIX. All rights reserved</p>
           </div>
         </footer>
       </body>
@@ -93,14 +93,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
   return (
     <div>
-      <p className="meta text-[11px] text-brand">{title}</p>
-      <ul className="mt-5 space-y-4">
+      <p className="text-[14px] text-white/45">{title}</p>
+      <ul className="mt-4 space-y-2.5">
         {links.map(([href, label]) => (
           <li key={href}>
             {href.startsWith("http") ? (
-              <a href={href} className="link-rule text-[11px] text-white/85">{label}</a>
+              <a href={href} className="text-[15px] text-white/85 hover:text-white">{label}</a>
             ) : (
-              <Link href={href} className="link-rule text-[11px] text-white/85">{label}</Link>
+              <Link href={href} className="text-[15px] text-white/85 hover:text-white">{label}</Link>
             )}
           </li>
         ))}

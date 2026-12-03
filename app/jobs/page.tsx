@@ -130,7 +130,7 @@ function Tab({ href, active, count, children }: { href: string; active: boolean;
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`meta inline-flex shrink-0 items-center gap-2.5 border-b-2 pb-4 text-[11px] ${
+      className={`inline-flex shrink-0 items-center gap-2 border-b-2 pb-3.5 text-[15px] ${
         active ? "border-brand text-white" : "border-transparent text-white/60 hover:text-white"
       }`}
     >

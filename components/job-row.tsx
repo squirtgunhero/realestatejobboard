@@ -15,7 +15,7 @@ const COLS = "@3xl:grid-cols-[44px_minmax(0,1fr)_170px_130px_120px]";
 export function JobLedger({ showScore, children }: { showScore: boolean; children: ReactNode }) {
   return (
     <div className="@container">
-      <div className={`meta hidden gap-x-6 border-b border-ink pb-3 text-[11px] text-muted @3xl:grid ${COLS}`}>
+      <div className={`hidden gap-x-6 border-b border-ink pb-2.5 text-[14px] text-muted @3xl:grid ${COLS}`}>
         <span />
         <span>Role</span>
         <span>Location</span>
