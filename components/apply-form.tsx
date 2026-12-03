@@ -38,7 +38,7 @@ export function ApplyForm({ jobId, slug, company }: { jobId: string; slug: strin
               </p>
             </details>
             <Submit className="btn-tape mt-4 w-full" pendingText="Applying…">
-              Apply with your resume
+              Apply now
             </Submit>
           </>
         )

@@ -110,11 +110,16 @@ export default async function JobPage({ params }: Props) {
             </Link>
           )}
         </div>
-        <div className="mt-3 space-y-0.5 text-[16px] text-ink/80">
-          <p>{job.location}</p>
-          <p>{WORKPLACE_LABEL[job.workplace]}</p>
-          <p>{pay ? `${pay}, ${type.toLowerCase()}` : type}</p>
-        </div>
+        <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[16px] text-ink/80" aria-label="Job facts">
+          <li className="whitespace-nowrap">{job.location}</li>
+          {!(job.workplace === "remote" && /remote/i.test(job.location)) && (
+            <li className="whitespace-nowrap">{WORKPLACE_LABEL[job.workplace]}</li>
+          )}
+          <li className="whitespace-nowrap text-ink">{pay ?? "Pay not listed"}</li>
+          <li className="whitespace-nowrap">{type}</li>
+          <li className="whitespace-nowrap">{SENIORITY_LABEL[job.seniority]}</li>
+          <li className="whitespace-nowrap text-muted">Posted {ago(job.createdAt).toLowerCase()}</li>
+        </ul>
 
         {!open && <p className="mt-5 inline-block bg-paper px-3.5 py-2 text-[15px]">No longer taking applications</p>}
         {applied && (
@@ -134,15 +139,6 @@ export default async function JobPage({ params }: Props) {
           <ShareButton title={job.company.hidden ? plainRedacted(job.title) : `${job.title} at ${job.company.name}`} />
         </div>
       </header>
-
-      <Section title="Job details">
-        <dl className="space-y-6">
-          <Detail icon={<PayIcon />} label="Pay" values={[pay ?? "Not listed"]} />
-          <Detail icon={<BriefcaseIcon />} label="Job type" values={[type, SENIORITY_LABEL[job.seniority]]} />
-          <Detail icon={<PinIcon />} label="Location" values={[job.location, WORKPLACE_LABEL[job.workplace]]} />
-          <Detail icon={<ClockIcon />} label="Posted" values={[ago(job.createdAt)]} />
-        </dl>
-      </Section>
 
       {!isEmployer && open && (
         <Section title={match ? "Your fit" : "Apply"} id="apply">
@@ -199,13 +195,17 @@ export default async function JobPage({ params }: Props) {
               {job.skills.map((s) => {
                 const have = match?.matched.includes(s);
                 return (
-                  <li key={s} className={`px-3 py-1.5 text-[14px] ${have ? "bg-brand text-white" : "bg-paper"}`}>
+                  <li key={s} className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-[14px] ${have ? "border-ink" : "border-ink/20"}`}>
+                    {have && (
+                      <svg aria-hidden width="11" height="9" viewBox="0 0 14 11"><path d="M1 5.5l4 4L13 1" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+                    )}
                     {s}
+                    {have && <span className="sr-only">(on your resume)</span>}
                   </li>
                 );
               })}
             </ul>
-            {match && <p className="mt-3 text-sm text-muted">Skills in red are on your resume.</p>}
+            {match && <p className="mt-3 text-[14px] text-muted">Skills with a check are on your resume.</p>}
           </>
         )}
       </Section>
@@ -250,21 +250,6 @@ function Section({ title, id, children }: { title: string; id?: string; children
   );
 }
 
-function Detail({ icon, label, values }: { icon: ReactNode; label: string; values: string[] }) {
-  return (
-    <div className="relative pl-10">
-      <dt className="text-[16px] font-semibold">
-        <span aria-hidden className="absolute top-0.5 left-0 text-ink/60">{icon}</span>
-        {label}
-      </dt>
-      <dd className="mt-2 flex flex-wrap gap-2">
-        {values.map((v) => (
-          <span key={v} className="bg-paper px-3 py-1.5 text-[14.5px]">{v}</span>
-        ))}
-      </dd>
-    </div>
-  );
-}
 
 function OtherJob({ job }: { job: JobWithCompany }) {
   const pay = salary(job.salaryMin, job.salaryMax);
@@ -277,9 +262,9 @@ function OtherJob({ job }: { job: JobWithCompany }) {
         <p className="mt-2 text-[14.5px]"><CompanyName company={job.company} /></p>
         <p className="text-[14.5px] text-muted">{job.location}</p>
         <p className="mt-auto flex flex-wrap gap-1.5 pt-4 text-[13.5px]">
-          {pay && <span className="bg-paper px-2.5 py-1">{pay}</span>}
-          <span className="bg-paper px-2.5 py-1">{EMPLOYMENT_LABEL[job.employmentType]}</span>
-          <span className="bg-paper px-2.5 py-1">{WORKPLACE_LABEL[job.workplace]}</span>
+          {pay && <span className="border border-ink/20 px-2.5 py-1">{pay}</span>}
+          <span className="border border-ink/20 px-2.5 py-1">{EMPLOYMENT_LABEL[job.employmentType]}</span>
+          <span className="border border-ink/20 px-2.5 py-1">{WORKPLACE_LABEL[job.workplace]}</span>
         </p>
       </Link>
     </li>
@@ -287,15 +272,3 @@ function OtherJob({ job }: { job: JobWithCompany }) {
 }
 
 const iconProps = { "aria-hidden": true, width: 20, height: 20, viewBox: "0 0 20 20", fill: "none", stroke: "currentColor", strokeWidth: 1.5 } as const;
-const PayIcon = () => (
-  <svg {...iconProps}><rect x="1.5" y="5" width="17" height="10" /><circle cx="10" cy="10" r="2.2" /></svg>
-);
-const BriefcaseIcon = () => (
-  <svg {...iconProps}><rect x="1.5" y="6" width="17" height="11" /><path d="M7 6V3h6v3M1.5 11h17" /></svg>
-);
-const PinIcon = () => (
-  <svg {...iconProps}><path d="M10 18s6-5.5 6-10a6 6 0 0 0-12 0c0 4.5 6 10 6 10z" /><circle cx="10" cy="8" r="2" /></svg>
-);
-const ClockIcon = () => (
-  <svg {...iconProps}><circle cx="10" cy="10" r="8" /><path d="M10 5.5V10l3 2" /></svg>
-);

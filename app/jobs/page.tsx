@@ -47,7 +47,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
             <SearchBar q={sp.q} location={sp.location} idPrefix="f" size="md" hidden={{ segment: sp.segment, workplace: sp.workplace, seniority: sp.seniority, sort: sp.sort }} />
           </div>
 
-          <nav className="mt-8 flex gap-8 overflow-x-auto" aria-label="Segment">
+          <nav className="mt-8 flex gap-8 overflow-x-auto pr-12 [mask-image:linear-gradient(to_right,black_80%,transparent)] sm:pr-0 sm:[mask-image:none]" aria-label="Segment">
             <Tab href={href({ segment: undefined })} active={!sp.segment} count={total}>All roles</Tab>
             {(["brokerage", "executive", "proptech"] as const).map((s) => (
               <Tab key={s} href={href({ segment: s })} active={sp.segment === s} count={counts[s] ?? 0}>
@@ -96,11 +96,11 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           </div>
         ) : user ? (
             <p className="text-muted">
-              <Link href="/me" className="text-brand underline decoration-1 underline-offset-4">Add your resume</Link> to see your fit for each role.
+              <Link href="/me" className="underline decoration-1 underline-offset-4 hover:text-brand">Add your resume</Link> to see your fit for each role.
             </p>
           ) : (
             <p className="text-muted">
-              <Link href="/signup?next=/jobs" className="text-brand underline decoration-1 underline-offset-4">Create your profile</Link> or{" "}
+              <Link href="/signup?next=/jobs" className="underline decoration-1 underline-offset-4 hover:text-brand">Create your profile</Link> or{" "}
               <Link href="/signin?next=/jobs" className="text-ink underline decoration-1 underline-offset-4">sign in</Link> to see who&rsquo;s hiring and your fit for each role.
             </p>
           )}
@@ -108,9 +108,9 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
 
       {jobs.length ? (
         <>
-          <JobLedger showScore={hasResume}>
+          <JobLedger showScore={hasResume} marks={jobs.some((j) => !j.company.hidden)}>
             {jobs.map((j) => (
-              <JobRow key={j.id} job={j} match={scores?.get(j.id)} />
+              <JobRow key={j.id} job={j} match={scores?.get(j.id)} marks={jobs.some((x) => !x.company.hidden)} />
             ))}
           </JobLedger>
         </>

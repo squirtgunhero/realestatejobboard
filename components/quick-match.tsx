@@ -68,7 +68,7 @@ export function QuickMatch() {
                 </div>
                 <p aria-label={`${r.score}% fit`} className="text-right text-[24px] leading-none tabular-nums">
                   {r.score}
-                  <span className="text-[13px]">%</span>
+                  <span className="font-light opacity-60">%</span>
                 </p>
                 <div className="col-span-2 -mt-2">
                   <SkillTicks have={r.have} of={r.of} tone="dark" />

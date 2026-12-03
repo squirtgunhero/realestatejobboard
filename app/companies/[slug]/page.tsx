@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -72,9 +73,11 @@ export default async function CompanyPage({ params }: Props) {
           Open roles <span className="text-muted">{jobs.length}</span>
         </h2>
         {jobs.length ? (
-          <JobLedger showScore={false}>{jobs.map((j) => <JobRow key={j.id} job={j} />)}</JobLedger>
+          <JobLedger showScore={false} marks={false}>{jobs.map((j) => <JobRow key={j.id} job={j} marks={false} />)}</JobLedger>
         ) : (
-          <Empty title={`${company.name} has no open roles right now`} />
+          <Empty title={`${company.name} has no open roles right now`} action={<Link href="/jobs" className="btn-ink">Browse all jobs</Link>}>
+            Check back soon, or see who else is hiring.
+          </Empty>
         )}
       </div>
     </>

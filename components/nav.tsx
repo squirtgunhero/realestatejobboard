@@ -11,7 +11,7 @@ export function NavLink({ href, children, className = "" }: { href: string; chil
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`meta relative py-2 text-[11px] whitespace-nowrap transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:bg-brand after:transition-transform after:duration-300 ${
+      className={`meta relative py-2 whitespace-nowrap transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:bg-brand after:transition-transform after:duration-300 ${
         active ? "text-white after:scale-x-100" : "text-white/70 after:scale-x-0 hover:text-white hover:after:scale-x-100"
       } ${className}`}
     >

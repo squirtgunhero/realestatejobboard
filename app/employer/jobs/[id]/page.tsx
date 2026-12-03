@@ -107,7 +107,7 @@ export default async function EmployerJobPage({
           </ul>
         ) : (
           <div className="mt-5">
-            <Empty title="No applicants yet">
+            <Empty title="No applicants yet" action={<Link href={`/jobs/${job.slug}`} className="btn-line">View the posting</Link>}>
               New roles usually see their first applicants within a few days. In the meantime, look at the strong matches below.
             </Empty>
           </div>
@@ -136,8 +136,8 @@ export default async function EmployerJobPage({
           </ul>
         ) : (
           <div className="mt-5">
-            <Empty title="No strong matches yet">
-              As more candidates upload resumes, the ones who fit this role will show up here.
+            <Empty title="No strong matches yet" action={<Link href={`/employer/jobs/${job.id}/edit`} className="btn-line">Review the skills</Link>}>
+              As more candidates upload resumes, the ones who fit will show up here. Checking the role&rsquo;s skills helps us find them.
             </Empty>
           </div>
         )}
@@ -173,10 +173,10 @@ function CandidateRow({
         </p>
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {match.matched.map((s) => (
-            <li key={s} className=" border border-brand bg-brand-soft px-2.5 py-0.5 text-[13.5px] font-medium text-brand-deep">{s}</li>
+            <li key={s} className="inline-flex items-center gap-1.5 border border-ink px-2.5 py-0.5 text-[14px]"><svg aria-hidden width="10" height="8" viewBox="0 0 14 11"><path d="M1 5.5l4 4L13 1" fill="none" stroke="currentColor" strokeWidth="2" /></svg>{s}<span className="sr-only"> (has it)</span></li>
           ))}
           {match.missing.slice(0, 4).map((s) => (
-            <li key={s} className=" border border-dashed border-ink/30 px-2.5 py-0.5 text-[13.5px] text-muted">{s}</li>
+            <li key={s} className="border border-dashed border-ink/30 px-2.5 py-0.5 text-[14px] text-muted">{s}<span className="sr-only"> (missing)</span></li>
           ))}
         </ul>
         <div className="mt-3 flex flex-wrap items-baseline gap-x-5 gap-y-2">

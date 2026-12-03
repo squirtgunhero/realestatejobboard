@@ -208,7 +208,7 @@ export function ScoreTape({ score, compact = false }: { score: number; compact?:
           className={`tabular-nums tracking-[-0.02em] ${compact ? "text-[22px]" : "text-[56px] leading-none"} ${strong ? "text-brand" : "text-ink"}`}
         >
           {score}
-          <span className={compact ? "text-[13px]" : "text-[22px]"}>%</span>
+          <span className="font-light opacity-60">%</span>
         </span>
         {!compact && <span className="text-[15px] text-muted">fit</span>}
       </div>
@@ -226,7 +226,7 @@ export function ScoreTape({ score, compact = false }: { score: number; compact?:
 export function SkillTicks({ have, of, tone = "light" }: { have: number; of: number; tone?: "light" | "dark" }) {
   if (!of) return null;
   return (
-    <span className={`text-[13px] tabular-nums ${tone === "dark" ? "text-white/70" : "text-muted"}`}>
+    <span className={`text-[14px] tabular-nums ${tone === "dark" ? "text-white/70" : "text-muted"}`}>
         {have}/{of} skills
     </span>
   );

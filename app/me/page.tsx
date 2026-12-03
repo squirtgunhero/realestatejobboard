@@ -141,7 +141,7 @@ export default async function MePage() {
               <p className="mt-5 text-sm text-muted">{profile!.skills.length} skills</p>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {profile!.skills.map((s) => (
-                  <li key={s} className=" border border-ink/20 px-2.5 py-0.5 text-[14px]">{s}</li>
+                  <li key={s} className="border border-ink/20 px-2.5 py-1 text-[14px]">{s}</li>
                 ))}
               </ul>
               {profile!.skills.length < 5 && (
@@ -197,7 +197,7 @@ export default async function MePage() {
               </ul>
             ) : (
               <div className="pt-4">
-                <Empty title="No applications yet">Apply from any job page. Your resume and match score go with it.</Empty>
+                <Empty title="No applications yet" action={<Link href="/jobs" className="btn-ink">Browse jobs</Link>}>Apply from any job page. Your resume and match score go with it.</Empty>
               </div>
             )}
           </section>

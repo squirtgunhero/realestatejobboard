@@ -57,7 +57,7 @@ export default async function Home() {
             <div className="mt-10 max-w-2xl">
               <SearchBar idPrefix="home" />
               <div className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-2 text-[14px]">
-                <span className="mr-2 text-white/50">Popular:</span>
+                <span className="mr-2 text-white/65">Popular:</span>
                 {POPULAR.map(([label, query]) => (
                   <Link
                     key={label}
@@ -118,9 +118,9 @@ export default async function Home() {
           </div>
           <Link href="/jobs" className="link-rule">All {total} jobs</Link>
         </div>
-        <JobLedger showScore={false}>
+        <JobLedger showScore={false} marks={jobs.some((j) => !j.company.hidden)}>
           {jobs.map((j) => (
-            <JobRow key={j.id} job={j} />
+            <JobRow key={j.id} job={j} marks={jobs.some((x) => !x.company.hidden)} />
           ))}
         </JobLedger>
       </section>
@@ -143,7 +143,7 @@ export default async function Home() {
                 Escrow Officer <span className="text-muted">for a candidate in Phoenix</span>
               </p>
               <p className="text-[40px] leading-none tracking-[-0.02em] text-brand tabular-nums">
-                86<span className="text-[18px]">%</span>
+                86<span className="font-light opacity-60">%</span>
               </p>
             </div>
             <table className="w-full text-left text-[16px]">

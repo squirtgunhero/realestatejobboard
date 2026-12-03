@@ -1,4 +1,4 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, ne, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CompanyForm, PersonForm } from "@/components/employer-forms";
@@ -8,7 +8,7 @@ import { imageUrl } from "@/lib/image-url";
 import { requireUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { ago } from "@/lib/format";
-import { employerCompany } from "@/lib/queries";
+import { employerCompany, rankCandidatesForJob } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Employer dashboard" };
 
@@ -42,8 +42,27 @@ export default async function EmployerPage() {
     .where(eq(schema.jobs.companyId, company.id))
     .orderBy(desc(schema.jobs.createdAt));
 
-  const open = rows.filter((r) => r.job.status === "open");
-  const closed = rows.filter((r) => r.job.status === "closed");
+  // Strong matches who haven't applied, the same rule as on each role's page.
+  const visible = await db
+    .select()
+    .from(schema.profiles)
+    .where(and(eq(schema.profiles.visibleToEmployers, true), ne(schema.profiles.resumeText, "")));
+  const applied = await db
+    .select({ jobId: schema.applications.jobId, userId: schema.applications.userId })
+    .from(schema.applications)
+    .innerJoin(schema.jobs, eq(schema.jobs.id, schema.applications.jobId))
+    .where(eq(schema.jobs.companyId, company.id));
+  const withMatches = await Promise.all(
+    rows.map(async (r) => {
+      if (r.job.status !== "open") return { ...r, strong: 0 };
+      const done = new Set(applied.filter((a) => a.jobId === r.job.id).map((a) => a.userId));
+      const ranked = await rankCandidatesForJob(r.job, visible.filter((p) => !done.has(p.userId)));
+      return { ...r, strong: ranked.filter((x) => x.match.score >= 55).length };
+    }),
+  );
+
+  const open = withMatches.filter((r) => r.job.status === "open");
+  const closed = withMatches.filter((r) => r.job.status === "closed");
 
   return (
     <>
@@ -109,7 +128,7 @@ function RoleTable({
   rows,
 }: {
   title: string;
-  rows: { job: typeof schema.jobs.$inferSelect; applicants: number; fresh: number; best: number | null }[];
+  rows: { job: typeof schema.jobs.$inferSelect; applicants: number; fresh: number; best: number | null; strong: number }[];
 }) {
   return (
     <section className="mt-10">
@@ -121,7 +140,7 @@ function RoleTable({
         <span>Posted</span>
       </div>
       <ul>
-        {rows.map(({ job, applicants, fresh, best }) => (
+        {rows.map(({ job, applicants, fresh, best, strong }) => (
           <li key={job.id} className="group relative grid gap-1 border-b border-ink/12 py-4 md:grid-cols-[minmax(0,1fr)_120px_120px_120px] md:items-center md:gap-6">
             <div className="min-w-0">
               <Link href={`/employer/jobs/${job.id}`} className=" after:absolute after:inset-0 group-hover:underline group-hover:decoration-brand group-hover:underline-offset-4">
@@ -131,11 +150,32 @@ function RoleTable({
               </p>
             </div>
             <p className="text-[15px]">
-              <span className="font-medium tabular-nums">{applicants}</span>
-              {fresh > 0 && <span className="ml-2 bg-brand px-2 py-0.5 text-xs text-white">{fresh} new</span>}
+              {applicants > 0 ? (
+                <>
+                  <span className="font-medium tabular-nums">{applicants}</span>
+                  <span className="md:hidden"> {applicants === 1 ? "applicant" : "applicants"}</span>
+                  {fresh > 0 && <span className="ml-2 bg-brand px-2 py-0.5 text-[13px] text-white">{fresh} new</span>}
+                </>
+              ) : (
+                <span className="text-muted">No applicants yet</span>
+              )}
             </p>
-            <p className={`text-[15px] font-medium tabular-nums ${best && best >= 70 ? "text-brand-deep" : ""}`}>{best != null ? `${best}%` : "None"}</p>
-            <p className="text-[15px] text-muted">{ago(job.createdAt)}</p>
+            <p className={`text-[15px] ${best == null && strong === 0 ? "max-md:hidden" : ""}`}>
+              {best != null ? (
+                <>
+                  <span className="font-medium tabular-nums">{best}%</span>
+                  <span className="text-muted md:hidden"> best fit</span>
+                </>
+              ) : strong > 0 ? (
+                <span>{strong} strong {strong === 1 ? "match" : "matches"}</span>
+              ) : (
+                <span className="text-muted">No matches yet</span>
+              )}
+            </p>
+            <p className="text-[15px] text-muted">
+              <span className="md:hidden">Posted {/^(Today|Yesterday)$/.test(ago(job.createdAt)) ? ago(job.createdAt).toLowerCase() : ago(job.createdAt)}</span>
+              <span className="max-md:hidden">{ago(job.createdAt)}</span>
+            </p>
           </li>
         ))}
       </ul>

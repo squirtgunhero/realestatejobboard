@@ -48,7 +48,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                     </NavLink>
                   </span>
                   <form action={signOut} className="flex">
-                    <button className="meta m-0 appearance-none border-0 bg-transparent p-0 py-2 text-[11px] leading-[inherit] whitespace-nowrap text-white/70 hover:text-white">
+                    <button className="meta m-0 appearance-none border-0 bg-transparent p-0 py-2 leading-[inherit] whitespace-nowrap text-white/70 hover:text-white">
                       Sign out
                     </button>
                   </form>
@@ -56,7 +56,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               ) : (
                 <>
                   <NavLink href="/signin">Sign in</NavLink>
-                  <Link href="/signup?role=employer" className="btn shrink-0 border border-brand !px-3 !py-2 text-[11px] text-white hover:bg-brand sm:!px-5 sm:!py-2.5">
+                  <Link href="/signup?role=employer" className="btn shrink-0 border border-brand !px-3 !py-2 text-[12px] !tracking-[0.2em] text-white max-[400px]:!px-2.5 max-[400px]:!tracking-[0.12em] hover:bg-brand sm:!px-5 sm:!py-2.5">
                     Post a job
                   </Link>
                 </>
@@ -80,7 +80,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <FooterCol title="MAVERIX" links={[["https://maverixadvisory.com", "MAVERIX Advisory"], ["https://maverixadvisory.com/solutions", "Solutions"], ["https://maverixadvisory.com/about", "About"]]} />
           </div>
           <div className="mx-auto max-w-[1240px] border-t border-white/10 px-5 py-6 md:px-8">
-            <p className="text-[13px] text-white/60">{new Date().getFullYear()} © MAVERIX. All rights reserved</p>
+            <p className="text-[14px] text-white/60">{new Date().getFullYear()} © MAVERIX. All rights reserved</p>
           </div>
         </footer>
       </body>

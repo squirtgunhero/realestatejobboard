@@ -33,7 +33,7 @@ export default function HirePage() {
             ["Review ranked applicants", "Move people through review, interview and offer, and download resumes."],
           ].map(([t, d], i) => (
             <li key={t} className="grid grid-cols-[44px_1fr] gap-2 border-b border-white/12 py-6">
-              <span className="text-[22px] leading-none text-brand">{i + 1}</span>
+              <span className="text-[22px] leading-none text-white/50 tabular-nums">{i + 1}</span>
               <span>
                 <span className="block text-[17px]">{t}</span>
                 <span className="mt-1 block text-[15px] leading-relaxed text-white/60">{d}</span>
@@ -48,7 +48,7 @@ export default function HirePage() {
       <section className="mt-20 grid gap-px border border-line bg-line md:grid-cols-3">
         {WHO.map(([seg, title, roles]) => (
           <div key={seg} className="bg-paper p-7">
-            <p className="flex items-center gap-2.5 text-[15px] text-brand">{SEGMENT_LABEL[seg]}
+            <p className="flex items-center gap-2.5 text-[15px] text-muted">{SEGMENT_LABEL[seg]}
             </p>
             <h2 className="mt-3 text-xl">{title}</h2>
             <ul className="mt-4 space-y-1.5 text-[15.5px]">

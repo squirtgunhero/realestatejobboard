@@ -81,7 +81,7 @@
 
 /* Small tracked labels, the MAVERIX site's section markers. Used only where they name a section. */
 @utility meta {
-  @apply text-[12px] font-normal tracking-[0.3em] uppercase;
+  @apply text-[12px] font-normal tracking-[0.2em] uppercase;
 }
 
 @utility field {
@@ -99,7 +99,7 @@
 }
 
 @utility hint {
-  @apply mt-1.5 text-[13.5px] text-muted;
+  @apply mt-1.5 text-[14px] text-muted;
 }
 
 @utility btn {
