@@ -47,8 +47,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                       {user.role === "employer" ? "Dashboard" : <><span className="max-sm:hidden">Your matches</span><span className="sm:hidden">Matches</span></>}
                     </NavLink>
                   </span>
-                  <form action={signOut}>
-                    <button className="meta text-[11px] whitespace-nowrap text-white/60 hover:text-white">Sign out</button>
+                  <form action={signOut} className="flex">
+                    <button className="meta m-0 appearance-none border-0 bg-transparent p-0 py-2 text-[11px] leading-[inherit] whitespace-nowrap text-white/70 hover:text-white">
+                      Sign out
+                    </button>
                   </form>
                 </>
               ) : (

@@ -41,10 +41,12 @@
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
+  button,
   input,
   select,
   textarea {
     font: inherit;
+    letter-spacing: inherit;
   }
 }
 
