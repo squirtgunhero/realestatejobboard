@@ -62,6 +62,29 @@ DATABASE_AUTH_TOKEN=...
 
 Then run `npx drizzle-kit push` and optionally `npm run db:seed` against it. Resume files are stored in the database (5 MB limit each).
 
+## Keeping scrapers out
+
+`proxy.ts` checks every page, API and form request before it reaches the app (rules in `lib/bots.ts`):
+
+- Refused: AI crawlers (GPTBot, ClaudeBot, CCBot, PerplexityBot and others), SEO crawlers, headless browsers, scripting tools (curl, wget, Python, Go, Node and so on), and clients that use a browser's name without sending the headers browsers always send.
+- Allowed: real browsers; link previews when a job is shared (LinkedIn, Slack, WhatsApp and so on); and search engines, once a reverse and forward DNS lookup shows the request really comes from Google, Bing and the like. Job pages can still be found in search.
+- Rate limited: 60 page requests a minute and 900 an hour from one address. Past that, the visitor gets a "slow down" reply for the rest of the window. Link prefetches and images are counted separately or not at all, so ordinary browsing doesn't hit the limit.
+- `robots.txt` lets search engines index job pages and tells every other crawler to stay out, and every response carries `X-Robots-Tag: noai, noimageai`.
+
+No site can stop a determined person from copying what a browser shows, so private data relies on sign-in, not on this: candidates and resumes are members-only, and company names are hidden from signed-out visitors.
+
+Settings (environment variables):
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `RATE_LIMIT_PER_MINUTE` | 60 | Page requests per minute from one address |
+| `RATE_LIMIT_PER_HOUR` | 900 | Page requests per hour from one address |
+| `RATE_LIMIT_PREFETCH_PER_MINUTE` | 400 | Link prefetches per minute |
+| `CLIENT_IP_HEADER` | (none) | Header your host puts the visitor's address in, such as `cf-connecting-ip` on Cloudflare. Without it, the last `X-Forwarded-For` entry is used, which is right on Vercel and behind nginx. |
+| `SCRAPER_GUARD` | on | Set to `off` to disable, for example when running automated browser tests |
+
+Run the app behind a host or proxy that sets the visitor's address (Vercel, Cloudflare, nginx). Next.js on its own passes through whatever address the client claims, which would let a scraper dodge the rate limit. The limits are counted in memory, per server process; when running several instances, add your host's firewall rate limiting too (Vercel Firewall or Cloudflare rate limiting rules).
+
 ## Not built yet
 
 - Email (password reset, application notifications, outreach from employers)
