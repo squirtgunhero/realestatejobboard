@@ -62,6 +62,35 @@ DATABASE_AUTH_TOKEN=...
 
 Then run `npx drizzle-kit push` and optionally `npm run db:seed` against it. Resume files are stored in the database (5 MB limit each).
 
+## Security
+
+What protects the site and its data, and what's left to the host.
+
+**Accounts**
+- Passwords: 10 to 128 characters, common and email-based passwords refused, hashed with scrypt and a per-user salt.
+- Sign-in: 5 wrong passwords for one account locks it for 15 minutes; 20 attempts from one address in 15 minutes is the limit; 5 new accounts an hour from one address. Unknown emails take as long to check as real ones, so sign-in doesn't reveal who has an account.
+- Sessions: random 256-bit tokens, stored only as hashes, expiring after 14 days. In production the cookie is `__Host-`, HttpOnly, Secure and SameSite=Lax.
+- After sign-in, `next` links can only lead to pages on this site.
+
+**Data**
+- Resumes (the file and the text read from it) are encrypted in the database with AES-256-GCM, so a copy of the database alone doesn't reveal them. Set `DATA_ENCRYPTION_KEY` (`npm run key` makes one); production refuses to store resumes without it. Back the key up somewhere separate from the database: lose it and the resumes can't be read.
+- Who sees what: candidate profiles, photos and resumes go only to the candidate and to employers they applied to or made themselves visible to; company names and logos only to members; each employer only to their own jobs and applicants. Every server action checks the signed-in user itself rather than trusting the page.
+- Uploads are checked by content, not name: resumes must really be a PDF, Word file or text; images must be PNG, JPEG or WebP (no SVG). Size limits apply to uploads and every text field.
+- `npm run db:seed` refuses to run against anything but a local database, since it wipes data and creates demo accounts with a published password.
+
+**In the browser**
+- A Content Security Policy with a fresh nonce per request, so only scripts the server put in the page run. Injected HTML can't run script.
+- The site can't be framed (clickjacking), HTTPS is enforced (HSTS), browsers can't guess file types (`nosniff`), and camera, microphone and location access are switched off.
+- Server actions only accept requests from this site's own pages (Next.js checks the Origin header).
+
+**Left to the host**
+- HTTPS, and a proxy or platform that sets the visitor's address (see below).
+- Encryption of the database at rest and backups: Turso and most managed databases do both; turn on point-in-time recovery.
+- Keeping `DATA_ENCRYPTION_KEY` and `DATABASE_AUTH_TOKEN` in the host's secret settings, never in the repository.
+- Firewall and DDoS protection (Vercel Firewall or Cloudflare).
+
+**Not built yet:** email verification and password reset, two-factor sign-in for employers, account deletion and data export for candidates, and an audit log of sign-ins and data access. A professional penetration test before launch is worth it for a site holding resumes.
+
 ## Keeping scrapers out
 
 `proxy.ts` checks every page, API and form request before it reaches the app (rules in `lib/bots.ts`):

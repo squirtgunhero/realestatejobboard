@@ -21,12 +21,15 @@ export function sniffImage(bytes: Uint8Array): string | null {
   return SIGNATURES.find(([, test]) => test(bytes))?.[0] ?? null;
 }
 
+/** A problem with the upload the person can fix; its message is safe to show them. */
+export class ImageError extends Error {}
+
 export async function readImage(file: File): Promise<{ data: Buffer; mime: string }> {
-  if (file.size === 0) throw new Error("Choose an image to upload.");
-  if (file.size > MAX_IMAGE_BYTES) throw new Error("That image is over 2 MB. Try a smaller one.");
+  if (file.size === 0) throw new ImageError("Choose an image to upload.");
+  if (file.size > MAX_IMAGE_BYTES) throw new ImageError("That image is over 2 MB. Try a smaller one.");
   const data = Buffer.from(await file.arrayBuffer());
   const mime = sniffImage(data);
-  if (!mime) throw new Error("Use a PNG, JPG or WebP image.");
+  if (!mime) throw new ImageError("Use a PNG, JPG or WebP image.");
   return { data, mime };
 }
 

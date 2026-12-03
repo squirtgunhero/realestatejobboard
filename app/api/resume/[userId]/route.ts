@@ -15,13 +15,17 @@ export async function GET(_: Request, { params }: { params: Promise<{ userId: st
   if (!profile?.resumeFile) return new Response("No resume on file.", { status: 404 });
   if (!(await mayViewCandidate(userId))) return new Response("You don't have access to this resume.", { status: 403 });
 
-  const name = (profile.resumeFileName ?? "resume").replace(/[^\w.\- ]/g, "_");
+  const name = (profile.resumeFileName ?? "resume").replace(/[^\w.\- ]/g, "_").slice(0, 120);
+  // Only the three types uploads are checked against; anything else downloads rather than opens.
+  const mime = profile.resumeMime ?? "";
+  const known = mime === "application/pdf" || mime === "text/plain";
   return new Response(new Uint8Array(profile.resumeFile), {
     headers: {
-      "Content-Type": profile.resumeMime ?? "application/octet-stream",
-      "Content-Disposition": `inline; filename="${name}"`,
+      "Content-Type": known ? (mime === "text/plain" ? "text/plain; charset=utf-8" : mime) : "application/octet-stream",
+      "Content-Disposition": `${known ? "inline" : "attachment"}; filename="${name}"`,
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
+      "X-Robots-Tag": "noindex",
     },
   });
 }

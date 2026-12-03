@@ -1,6 +1,7 @@
 import { reverse, resolve4, resolve6 } from "node:dns/promises";
 import { NextResponse, type NextRequest } from "next/server";
 import { RateLimiter, isSearchEngineHost, judgeRequest } from "@/lib/bots";
+import { clientIp } from "@/lib/client-ip";
 
 /*
  * Runs before every page, API and server-action request (not static files).
@@ -33,30 +34,44 @@ async function isRealSearchEngine(ip: string): Promise<boolean> {
   return ok;
 }
 
-/**
- * The visitor's address, as set by the host in front of the app. The client can
- * write its own X-Forwarded-For, so only the last entry (added by the nearest
- * proxy; Vercel overwrites the header entirely) is trusted. Hosts with their own
- * header, such as Cloudflare's cf-connecting-ip, name it in CLIENT_IP_HEADER.
- * Run behind a proxy in production: Next.js alone passes the client's header through.
- */
-function clientIp(req: NextRequest) {
-  const own = process.env.CLIENT_IP_HEADER && req.headers.get(process.env.CLIENT_IP_HEADER);
-  if (own) return own.trim();
-  const hops = req.headers.get("x-forwarded-for")?.split(",").map((s) => s.trim()).filter(Boolean);
-  return hops?.at(-1) || "unknown";
-}
-
 const refuse = (status: number, message: string, headers: Record<string, string> = {}) =>
   new NextResponse(message, { status, headers: { "content-type": "text/plain; charset=utf-8", "x-robots-tag": "noindex", ...headers } });
 
+/** A page response with a fresh nonce, so only scripts the server put in the page can run. */
+function pass(req: NextRequest) {
+  const nonce = Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("base64");
+  const dev = process.env.NODE_ENV === "development";
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
+    // React's style={...} props become inline style attributes.
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' blob: data:",
+    "font-src 'self'",
+    `connect-src 'self'${dev ? " ws:" : ""}`,
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    ...(dev ? [] : ["upgrade-insecure-requests"]),
+  ].join("; ");
+  // Next.js reads the policy from the request to put the nonce on its own scripts.
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("content-security-policy", csp);
+  requestHeaders.set("x-nonce", nonce);
+  const res = NextResponse.next({ request: { headers: requestHeaders } });
+  res.headers.set("content-security-policy", csp);
+  // Asks AI tools not to train on or reuse the content.
+  res.headers.set("x-robots-tag", "noai, noimageai");
+  return res;
+}
+
 export async function proxy(req: NextRequest) {
-  if (process.env.SCRAPER_GUARD === "off") return NextResponse.next();
   const path = req.nextUrl.pathname;
-  if (path === "/robots.txt") return NextResponse.next();
+  if (process.env.SCRAPER_GUARD === "off" || path === "/robots.txt") return pass(req);
 
   const verdict = judgeRequest(req.headers);
-  const ip = clientIp(req);
+  const ip = clientIp(req.headers);
   if (!verdict.ok) return refuse(403, "Automated access to MAVERIX Careers isn't allowed.");
 
   if (verdict.kind === "search-engine") {
@@ -68,10 +83,7 @@ export async function proxy(req: NextRequest) {
     if (wait) return refuse(429, "Too many requests. Please slow down and try again shortly.", { "retry-after": String(wait) });
   }
 
-  const res = NextResponse.next();
-  // Asks AI tools not to train on or reuse the content.
-  res.headers.set("x-robots-tag", "noai, noimageai");
-  return res;
+  return pass(req);
 }
 
 export const config = {

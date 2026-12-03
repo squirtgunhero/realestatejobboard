@@ -73,8 +73,8 @@ export function SignUpForm({ role: initialRole, next }: { role: "candidate" | "e
           </div>
           <div>
             <label htmlFor="password" className="label">Password</label>
-            <input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required className="field" />
-            <p className="hint">At least 8 characters.</p>
+            <input id="password" name="password" type="password" autoComplete="new-password" minLength={10} maxLength={128} required className="field" />
+            <p className="hint">At least 10 characters. A short phrase of a few words works well.</p>
           </div>
           <Submit pendingText="Creating account…" className="btn-ink w-full">Create account</Submit>
           <p className="text-center text-[15px] text-muted">

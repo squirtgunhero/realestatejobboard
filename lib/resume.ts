@@ -4,6 +4,9 @@ const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.doc
 export const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 
 /** Pull plain text out of an uploaded resume. Throws a user-facing message on failure. */
+/** A problem with the upload the person can fix; its message is safe to show them. */
+export class ResumeError extends Error {}
+
 export async function resumeToText(file: File): Promise<{ text: string; buffer: Buffer; mime: string }> {
   const name = file.name.toLowerCase();
   const kind =
@@ -14,10 +17,15 @@ export async function resumeToText(file: File): Promise<{ text: string; buffer: 
         : file.type === "text/plain" || name.endsWith(".txt")
           ? "txt"
           : null;
-  if (!kind) throw new Error("Upload a PDF, Word (.docx) or plain text file.");
-  if (file.size > MAX_RESUME_BYTES) throw new Error("Resumes can be up to 5 MB.");
+  if (!kind) throw new ResumeError("Upload a PDF, Word (.docx) or plain text file.");
+  if (file.size > MAX_RESUME_BYTES) throw new ResumeError("Resumes can be up to 5 MB.");
 
   const buffer = Buffer.from(await file.arrayBuffer());
+  // The name and type come from the browser, so check the file's contents match.
+  const head = buffer.subarray(0, 5).toString("latin1");
+  if (kind === "pdf" && head !== "%PDF-") throw new ResumeError("That file isn't a valid PDF.");
+  if (kind === "docx" && !head.startsWith("PK\u0003\u0004")) throw new ResumeError("That file isn't a valid Word (.docx) document.");
+  if (kind === "txt" && buffer.includes(0)) throw new ResumeError("That file isn't plain text.");
   let text = "";
   if (kind === "pdf") {
     const { extractText, getDocumentProxy } = await import("unpdf");
@@ -32,7 +40,7 @@ export async function resumeToText(file: File): Promise<{ text: string; buffer: 
   }
   text = text.replace(/\u0000/g, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
   if (text.length < 80) {
-    throw new Error("We couldn't read text from that file. If it's a scanned PDF, upload a Word or text version.");
+    throw new ResumeError("We couldn't read text from that file. If it's a scanned PDF, upload a Word or text version.");
   }
   const mime = kind === "pdf" ? "application/pdf" : kind === "docx" ? DOCX : "text/plain";
   return { text: text.slice(0, 60_000), buffer, mime };

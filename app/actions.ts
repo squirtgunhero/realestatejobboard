@@ -2,18 +2,22 @@
 
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { currentUser, endSession, hashPassword, requireUser, startSession, verifyPassword } from "@/lib/auth";
+import { burnPasswordCheck, currentUser, endSession, hashPassword, passwordProblem, requireUser, startSession, verifyPassword } from "@/lib/auth";
+import { clientIp } from "@/lib/client-ip";
+import { safeNext } from "@/lib/safe-next";
+import { signInAllowed, signInFailed, signUpAllowed } from "@/lib/throttle";
 import { db, schema } from "@/lib/db";
 import { EMPLOYMENT, SEGMENTS, SENIORITY, WORKPLACE } from "@/lib/db/schema";
 import { slugify } from "@/lib/format";
 import { newId, shortId } from "@/lib/ids";
 import { extractSkills, rankJobs, readResume } from "@/lib/match";
 import { employerCompany, getProfile, listJobs, rankCandidatesForJob, toJobSignal } from "@/lib/queries";
-import { imageKey, readImage } from "@/lib/images";
+import { ImageError, imageKey, readImage } from "@/lib/images";
 import { readLinks } from "@/lib/links";
-import { resumeToText } from "@/lib/resume";
+import { ResumeError, resumeToText } from "@/lib/resume";
 
 export type FormState = { error?: string; ok?: string; fields?: Record<string, string> } | undefined;
 
@@ -23,16 +27,13 @@ function fields(fd: FormData): Record<string, string> {
   return out;
 }
 
-function safeNext(next: unknown, fallback: string) {
-  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
-}
 
 /* ---------- Accounts ---------- */
 
 const SignUp = z.object({
-  name: z.string().trim().min(2, "Add your name."),
-  email: z.string().trim().toLowerCase().email("That email doesn't look right."),
-  password: z.string().min(8, "Use at least 8 characters for your password."),
+  name: z.string().trim().min(2, "Add your name.").max(80, "Keep your name under 80 characters."),
+  email: z.string().trim().toLowerCase().max(254).email("That email doesn't look right."),
+  password: z.string(),
   role: z.enum(["candidate", "employer"]),
 });
 
@@ -40,6 +41,10 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
   const parsed = SignUp.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message, fields: fields(fd) };
   const { name, email, password, role } = parsed.data;
+  const weak = passwordProblem(password, email);
+  if (weak) return { error: weak, fields: fields(fd) };
+  const limited = signUpAllowed(clientIp(await headers()));
+  if (limited) return { error: limited, fields: fields(fd) };
   const exists = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email)).get();
   if (exists) return { error: "There's already an account with that email. Sign in instead.", fields: fields(fd) };
 
@@ -51,10 +56,15 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
 }
 
 export async function signIn(_: FormState, fd: FormData): Promise<FormState> {
-  const email = String(fd.get("email") ?? "").trim().toLowerCase();
+  const email = String(fd.get("email") ?? "").trim().toLowerCase().slice(0, 254);
   const password = String(fd.get("password") ?? "");
+  const limited = signInAllowed(clientIp(await headers()), email);
+  if (limited) return { error: limited, fields: fields(fd) };
   const user = await db.select().from(schema.users).where(eq(schema.users.email, email)).get();
-  if (!user || !(await verifyPassword(password, user.passwordHash))) {
+  // Unknown emails get the same password check, so the reply time doesn't reveal which accounts exist.
+  const ok = user ? await verifyPassword(password, user.passwordHash) : await burnPasswordCheck(password);
+  if (!user || !ok) {
+    signInFailed(email);
     return { error: "That email and password don't match an account.", fields: fields(fd) };
   }
   await startSession(user.id);
@@ -126,7 +136,7 @@ export async function saveProfile(_: FormState, fd: FormData): Promise<FormState
       };
       ok = `Resume read: ${read.skills.length} skills found. Your matches are updated.`;
     } catch (e) {
-      return { error: e instanceof Error ? e.message : "We couldn't read that file." };
+      return { error: e instanceof ResumeError ? e.message : "We couldn't read that file. Try saving it again as a PDF or Word document." };
     }
   } else {
     const name = String(fd.get("name") ?? "").trim().slice(0, 80);
@@ -161,8 +171,8 @@ export async function saveProfile(_: FormState, fd: FormData): Promise<FormState
 }
 
 export async function applyToJob(_: FormState, fd: FormData): Promise<FormState> {
-  const jobId = String(fd.get("jobId"));
-  const slug = String(fd.get("slug"));
+  const jobId = String(fd.get("jobId")).slice(0, 64);
+  const slug = String(fd.get("slug")).replace(/[^a-z0-9-]/gi, "").slice(0, 120);
   const user = await requireUser("candidate", `/jobs/${slug}`);
   const profile = await getProfile(user.id);
   if (!profile?.resumeText) return { error: "Add your resume first so the employer can see it." };
@@ -187,7 +197,11 @@ export async function applyToJob(_: FormState, fd: FormData): Promise<FormState>
 
 /** Saves a role to come back to, or un-saves it. Returns the new state. */
 export async function toggleSavedJob(jobId: string, slug: string): Promise<{ saved: boolean } | { signIn: string }> {
+  if (typeof jobId !== "string" || typeof slug !== "string") throw new Error("Bad request");
+  slug = slug.replace(/[^a-z0-9-]/gi, "").slice(0, 120);
   const user = await currentUser();
+  const job = await db.select({ id: schema.jobs.id }).from(schema.jobs).where(eq(schema.jobs.id, jobId)).get();
+  if (!job) throw new Error("Bad request");
   if (!user) return { signIn: `/signin?next=${encodeURIComponent(`/jobs/${slug}`)}` };
   const where = and(eq(schema.savedJobs.userId, user.id), eq(schema.savedJobs.jobId, jobId));
   const existing = await db.select().from(schema.savedJobs).where(where).get();
@@ -200,10 +214,13 @@ export async function toggleSavedJob(jobId: string, slug: string): Promise<{ sav
 /* ---------- Employers ---------- */
 
 const CompanyInput = z.object({
-  name: z.string().trim().min(2, "Add your company name."),
+  name: z.string().trim().min(2, "Add your company name.").max(120, "Keep the company name under 120 characters."),
   kind: z.enum(["brokerage", "proptech", "lending", "title", "investment", "other"]),
   location: z.string().trim().max(80),
-  website: z.union([z.literal(""), z.string().trim().url("Website should start with https://")]),
+  website: z.union([
+    z.literal(""),
+    z.string().trim().max(300).url("Website should start with https://").refine((u) => /^https?:\/\//i.test(u), "Website should start with https://"),
+  ]),
   size: z.string().trim().max(80),
   about: z.string().trim().max(3000),
 });
@@ -290,17 +307,21 @@ async function setImageVersion(target: "user" | "company", id: string, version: 
 
 const JobInput = z
   .object({
-    title: z.string().trim().min(3, "Add a job title."),
+    title: z.string().trim().min(3, "Add a job title.").max(120, "Keep the job title under 120 characters."),
     segment: z.enum(SEGMENTS),
-    department: z.string().trim().min(2, "Pick a department."),
+    department: z.string().trim().min(2, "Pick a department.").max(80),
     seniority: z.enum(SENIORITY),
     employmentType: z.enum(EMPLOYMENT),
     workplace: z.enum(WORKPLACE),
-    location: z.string().trim().min(2, "Add a location, or Remote."),
+    location: z.string().trim().min(2, "Add a location, or Remote.").max(80),
     salaryMin: z.coerce.number().int().min(0).max(5_000_000).optional().or(z.literal("").transform(() => undefined)),
     salaryMax: z.coerce.number().int().min(0).max(5_000_000).optional().or(z.literal("").transform(() => undefined)),
     summary: z.string().trim().min(10, "Add a one-line summary.").max(200, "Keep the summary under 200 characters."),
-    description: z.string().trim().min(80, "The description needs a bit more detail (80 characters or more)."),
+    description: z
+      .string()
+      .trim()
+      .min(80, "The description needs a bit more detail (80 characters or more).")
+      .max(15_000, "Keep the description under 15,000 characters."),
   })
   .refine((d) => !d.salaryMin || !d.salaryMax || d.salaryMin <= d.salaryMax, {
     message: "The pay range's minimum is higher than its maximum.",
@@ -314,11 +335,11 @@ export async function saveJob(_: FormState, fd: FormData): Promise<FormState> {
   if (!parsed.success) return { error: parsed.error.issues[0].message, fields: fields(fd) };
   const d = parsed.data;
 
-  const chosen = fd.getAll("skills").map(String);
+  const chosen = fd.getAll("skills").map((v) => String(v).trim().slice(0, 60)).filter(Boolean).slice(0, 30);
   const skills = chosen.length ? chosen : extractSkills(`${d.title}\n${d.summary}\n${d.description}`);
   const values = { ...d, salaryMin: d.salaryMin ?? null, salaryMax: d.salaryMax ?? null, skills };
 
-  const id = String(fd.get("id") ?? "");
+  const id = String(fd.get("id") ?? "").slice(0, 64);
   if (id) {
     const job = await db.select().from(schema.jobs).where(and(eq(schema.jobs.id, id), eq(schema.jobs.companyId, company.id))).get();
     if (!job) return { error: "That job doesn't belong to your company." };

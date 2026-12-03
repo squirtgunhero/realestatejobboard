@@ -1,27 +1,32 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { and, eq, lt } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { db, schema } from "./db";
 import type { User } from "./db/schema";
 
-export { hashPassword, verifyPassword } from "./password";
+export { burnPasswordCheck, hashPassword, passwordProblem, verifyPassword } from "./password";
 
-const COOKIE = "mvx_session";
-const SESSION_DAYS = 30;
+// In production the __Host- prefix makes browsers accept the cookie only over HTTPS,
+// only from this exact host, and only for the whole site, so subdomains can't plant one.
+const SECURE = process.env.NODE_ENV === "production";
+const COOKIE = SECURE ? "__Host-mvx_session" : "mvx_session";
+const SESSION_DAYS = 14;
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
 export async function startSession(userId: string) {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 864e5);
+  // Clear this person's expired sessions while we're here.
+  await db.delete(schema.sessions).where(and(eq(schema.sessions.userId, userId), lt(schema.sessions.expiresAt, new Date())));
   await db.insert(schema.sessions).values({ id: sha256(token), userId, expiresAt });
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: SECURE,
     path: "/",
     expires: expiresAt,
   });

@@ -2,12 +2,24 @@
  * Seeds the database with fictional companies, roles and demo accounts.
  * Every company and person here is invented. Run: npm run db:seed
  */
+import "./load-env";
 import { db, schema } from "../lib/db";
 import { newId, shortId } from "../lib/ids";
 import { slugify } from "../lib/format";
 import { extractSkills, readResume } from "../lib/match";
 import { hashPassword } from "../lib/password";
 import type { Job } from "../lib/db/schema";
+
+// The seed wipes every table and creates accounts with a published password, so it
+// refuses to touch anything but a local database unless told so explicitly.
+const remote = !!process.env.DATABASE_URL && !process.env.DATABASE_URL.startsWith("file:");
+if ((remote || process.env.NODE_ENV === "production") && !process.argv.includes("--wipe-remote-database")) {
+  console.error(
+    "Refusing to seed: this would delete all data in a non-local database and add demo accounts anyone can sign in to.\n" +
+      "If this really is a throwaway demo database, run: npm run db:seed -- --wipe-remote-database",
+  );
+  process.exit(1);
+}
 
 const DEMO_PASSWORD = "maverix-demo";
 

@@ -89,6 +89,13 @@ export class RateLimiter {
     return h.count > this.limit ? Math.ceil((h.start + this.windowMs - now) / 1000) : 0;
   }
 
+  /** Seconds to wait if the limit is already used up, without counting a hit. */
+  peek(key: string, now = Date.now()): number {
+    const h = this.hits.get(key);
+    if (!h || now - h.start >= this.windowMs || h.count < this.limit) return 0;
+    return Math.ceil((h.start + this.windowMs - now) / 1000);
+  }
+
   private sweep(now: number) {
     for (const [k, h] of this.hits) if (now - h.start >= this.windowMs) this.hits.delete(k);
   }

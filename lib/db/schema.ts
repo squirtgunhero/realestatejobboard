@@ -1,5 +1,20 @@
 import { sql } from "drizzle-orm";
-import { blob, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { blob, customType, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { decryptBlob, decryptText, encryptBlob, encryptText } from "../crypto";
+
+/** Text encrypted at rest (see lib/crypto.ts). Stored as an ordinary TEXT column. */
+const encryptedText = customType<{ data: string; driverData: string }>({
+  dataType: () => "text",
+  toDriver: encryptText,
+  fromDriver: decryptText,
+});
+
+/** Binary data encrypted at rest. Stored as an ordinary BLOB column. */
+const encryptedBlob = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "blob",
+  toDriver: encryptBlob,
+  fromDriver: (v) => decryptBlob(Buffer.isBuffer(v) ? v : Buffer.from(v as ArrayBuffer)),
+});
 
 const createdAt = () =>
   integer("created_at", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`);
@@ -90,10 +105,10 @@ export const profiles = sqliteTable("profiles", {
   openToRemote: integer("open_to_remote", { mode: "boolean" }).notNull().default(true),
   visibleToEmployers: integer("visible_to_employers", { mode: "boolean" }).notNull().default(true),
   skills: text("skills", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
-  resumeText: text("resume_text").notNull().default(""),
+  resumeText: encryptedText("resume_text").notNull().default(""),
   resumeFileName: text("resume_file_name"),
   resumeMime: text("resume_mime"),
-  resumeFile: blob("resume_file", { mode: "buffer" }),
+  resumeFile: encryptedBlob("resume_file"),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`),
 });
 
