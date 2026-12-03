@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { JobLedgerHead, JobRow } from "@/components/job-row";
+import { JobLedger, JobRow } from "@/components/job-row";
 import { ProfileForm, ResumeUpload } from "@/components/profile-form";
 import { Empty, PageBand } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
@@ -39,14 +39,26 @@ export default async function MePage() {
 
   const top = scores
     ? jobs
-        .map((j) => ({ j, s: scores.get(j.id)?.score ?? 0 }))
-        .sort((a, b) => b.s - a.s)
+        .map((j) => ({ j, m: scores.get(j.id)! }))
+        .filter((x) => x.m)
+        .sort((a, b) => b.m.score - a.m.score)
         .slice(0, 10)
     : [];
 
+  const steps: Step[] = [
+    { label: "Create your account", done: true },
+    { label: "Add your resume", done: hasResume, href: "#add-resume" },
+    { label: "Set your preferences", done: !!(profile?.headline && profile?.location), href: "#preferences" },
+    { label: "Apply to a role", done: apps.length > 0, href: "/jobs" },
+  ];
+
   return (
     <>
-      <PageBand label={user.name} title={hasResume ? "Your matches" : `Welcome, ${user.name.split(" ")[0]}`}>
+      <PageBand
+        label={user.name}
+        title={hasResume ? "Your matches" : `Welcome, ${user.name.split(" ")[0]}`}
+        after={<Progress steps={steps} />}
+      >
         {hasResume
           ? "Every open role, scored against your resume. The best fits are at the top."
           : "Finish your profile by adding your resume. We\u2019ll score it against every open role, with the reasons for each score."}
@@ -56,23 +68,25 @@ export default async function MePage() {
         <section aria-label="Matches">
           {hasResume ? (
             <>
-              <JobLedgerHead showScore />
-              <ul>
-                {top.map(({ j, s }) => (
-                  <JobRow key={j.id} job={j} score={s} />
+              <h2 className="display mb-5 text-[28px]">Your top {top.length}</h2>
+              <JobLedger showScore>
+                {top.map(({ j, m }) => (
+                  <JobRow key={j.id} job={j} match={m} />
                 ))}
-              </ul>
-              <Link href="/jobs" className="mt-6 inline-block font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-brand">
-                See all {jobs.length} roles ranked by fit
+              </JobLedger>
+              <Link href="/jobs" className="link-rule mt-8">
+                All {jobs.length} roles, ranked by fit
               </Link>
             </>
           ) : (
-            <div className="max-w-xl">
+            <div id="add-resume" className="max-w-xl">
+              <h2 className="display text-[28px]">Add your resume</h2>
+              <p className="mt-2 mb-6 text-muted">We read it for skills, level and years of experience, then score every open role. It takes a few seconds.</p>
               <ResumeUpload hasResume={false} />
             </div>
           )}
 
-          <h2 className="display mt-20 border-b border-ink pb-4 text-[32px]">Profile</h2>
+          <h2 id="preferences" className="display mt-20 border-b border-ink pb-4 text-[28px]">Your preferences</h2>
           <div className="mt-6 max-w-2xl">
             <ProfileForm
               p={{
@@ -90,7 +104,7 @@ export default async function MePage() {
 
         <aside className="space-y-10">
           {hasResume && (
-            <section className=" border border-ink/15 bg-surface p-6">
+            <section id="add-resume" className="bg-surface p-6">
               <h2 className="text-lg">What we read from your resume</h2>
               <p className="mt-1 truncate text-sm text-muted">{profile!.resumeFileName}</p>
               <dl className="mt-5 grid grid-cols-2 gap-4">
@@ -150,5 +164,44 @@ export default async function MePage() {
       </div>
     </div>
     </>
+  );
+}
+
+type Step = { label: string; done: boolean; href?: string };
+
+/** The path to a complete profile. A real sequence, so the steps are numbered. */
+function Progress({ steps }: { steps: Step[] }) {
+  const next = steps.findIndex((s) => !s.done);
+  if (next === -1) return null;
+  return (
+    <ol className="mt-10 grid gap-px bg-white/12 sm:grid-cols-4" aria-label="Profile progress">
+      {steps.map((s, i) => {
+        const current = i === next;
+        const body = (
+          <>
+            <span className={`flex size-6 shrink-0 items-center justify-center text-[12px] tabular-nums ${s.done ? "bg-brand text-white" : current ? "border border-white text-white" : "border border-white/25 text-white/40"}`}>
+              {s.done ? (
+                <svg aria-hidden width="11" height="9" viewBox="0 0 14 11"><path d="M1 5.5l4 4L13 1" fill="none" stroke="currentColor" strokeWidth="2.2" /></svg>
+              ) : (
+                i + 1
+              )}
+            </span>
+            <span className={s.done ? "text-white/55" : current ? "text-white" : "text-white/40"}>
+              {s.label}
+              <span className="sr-only">{s.done ? " (done)" : current ? " (next)" : ""}</span>
+            </span>
+          </>
+        );
+        return (
+          <li key={s.label} className={`bg-ink ${current ? "shadow-[inset_0_-2px_0_var(--color-brand)]" : ""}`}>
+            {current && s.href ? (
+              <Link href={s.href} aria-current="step" className="flex items-center gap-3 px-4 py-4 text-[15px] hover:bg-white/5">{body}</Link>
+            ) : (
+              <span className="flex items-center gap-3 px-4 py-4 text-[15px]">{body}</span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
   );
 }

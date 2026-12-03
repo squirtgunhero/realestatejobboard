@@ -83,6 +83,27 @@ export function ScoreTape({ score, compact = false }: { score: number; compact?:
   );
 }
 
+/**
+ * One tick per core skill the role asks for, filled when the resume has it.
+ * Shows why a score is what it is, without reading the reasons.
+ */
+export function SkillTicks({ have, of, tone = "light" }: { have: number; of: number; tone?: "light" | "dark" }) {
+  if (!of) return null;
+  const empty = tone === "dark" ? "bg-white/20" : "bg-ink/15";
+  return (
+    <span className="inline-flex items-center gap-2" aria-label={`${have} of ${of} core skills`}>
+      <span aria-hidden className="flex gap-[3px]">
+        {Array.from({ length: of }, (_, i) => (
+          <span key={i} className={`h-2.5 w-[5px] ${i < have ? "bg-brand" : empty}`} />
+        ))}
+      </span>
+      <span className={`text-[13px] tabular-nums ${tone === "dark" ? "text-white/60" : "text-muted"}`}>
+        {have}/{of} skills
+      </span>
+    </span>
+  );
+}
+
 /** Minimal formatter for job descriptions: "## " headings, "- " bullets, paragraphs. */
 export function Description({ text }: { text: string }) {
   const blocks: ReactNode[] = [];
@@ -131,15 +152,69 @@ export function Empty({ title, children, action }: { title: string; children?: R
 }
 
 /** Black title band that continues the header, used at the top of app pages. */
-export function PageBand({ label, title, children }: { label?: string; title: string; children?: ReactNode }) {
+export function PageBand({
+  label,
+  title,
+  children,
+  after,
+}: {
+  label?: string;
+  title: string;
+  children?: ReactNode;
+  after?: ReactNode;
+}) {
   return (
     <div className="bg-ink text-white">
-      <div className="mx-auto max-w-[1240px] px-5 pt-14 pb-14 md:px-8">
-        {label && <p className="meta mb-5 text-brand">{label}</p>}
-        <h1 className="display text-[clamp(2.4rem,5vw,4rem)]">{title}</h1>
-        {children && <div className="mt-5 max-w-2xl text-[18px] leading-relaxed text-white/70">{children}</div>}
+      <div className="mx-auto max-w-[1240px] px-5 pt-12 pb-12 md:px-8">
+        {label && <p className="mb-4 text-[15px] text-white/55">{label}</p>}
+        <h1 className="display text-[clamp(2.3rem,4.6vw,3.6rem)]">{title}</h1>
+        {children && <div className="mt-4 max-w-2xl text-[18px] leading-relaxed text-white/70">{children}</div>}
+        {after}
       </div>
     </div>
+  );
+}
+
+/**
+ * One joined search control: what, where, go. Reads as a single field, so it is
+ * obvious where to start. Extra hidden inputs carry the current filters.
+ */
+export function SearchBar({
+  q,
+  location,
+  hidden,
+  idPrefix = "s",
+  size = "lg",
+}: {
+  q?: string;
+  location?: string;
+  hidden?: Record<string, string | undefined>;
+  idPrefix?: string;
+  size?: "lg" | "md";
+}) {
+  const h = size === "lg" ? "h-[60px]" : "h-[52px]";
+  return (
+    <form action="/jobs" role="search" className={`flex w-full flex-col bg-surface text-ink ring-brand focus-within:ring-2 sm:flex-row sm:items-stretch ${size === "lg" ? "sm:h-[60px]" : "sm:h-[52px]"}`}>
+      {hidden && Object.entries(hidden).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
+      <label htmlFor={`${idPrefix}-q`} className="sr-only">Title, skill or company</label>
+      <input
+        id={`${idPrefix}-q`}
+        name="q"
+        defaultValue={q}
+        placeholder="Title, skill or company"
+        className={`${h} min-w-0 bg-transparent sm:flex-1 px-5 text-[16px] placeholder:text-muted focus:outline-none sm:h-auto`}
+      />
+      <span aria-hidden className="mx-5 h-px bg-line sm:mx-0 sm:my-3 sm:h-auto sm:w-px" />
+      <label htmlFor={`${idPrefix}-loc`} className="sr-only">City or state</label>
+      <input
+        id={`${idPrefix}-loc`}
+        name="location"
+        defaultValue={location}
+        placeholder="City or state"
+        className={`${h} min-w-0 bg-transparent px-5 text-[16px] placeholder:text-muted focus:outline-none sm:h-auto sm:w-52`}
+      />
+      <button className={`btn-tape ${h} sm:h-auto sm:px-8`}>Search</button>
+    </form>
   );
 }
 

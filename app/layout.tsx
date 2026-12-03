@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { currentUser } from "@/lib/auth";
+import { NavLink } from "@/components/nav";
 import { Wordmark } from "@/components/ui";
 import { signOut } from "./actions";
 import "./globals.css";
@@ -26,31 +27,29 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:bg-brand focus:px-3 focus:py-2 focus:text-white">
           Skip to content
         </a>
-        <header className="bg-ink text-white">
-          <div className="mx-auto flex h-[76px] max-w-[1240px] items-center gap-10 px-5 md:px-8">
+        <header className="sticky top-0 z-40 border-b border-white/10 bg-ink text-white">
+          <div className="mx-auto flex h-[68px] max-w-[1240px] items-center gap-10 px-5 md:px-8">
             <Link href="/" aria-label="MAVERIX Careers home" className="shrink-0">
               <Wordmark height={15} />
             </Link>
             <nav className="hidden items-center gap-8 md:flex" aria-label="Main">
               {NAV.map(([href, label]) => (
-                <Link key={href} href={href} className="meta text-[11px] text-white/85 hover:text-brand">
-                  {label}
-                </Link>
+                <NavLink key={href} href={href}>{label}</NavLink>
               ))}
             </nav>
             <div className="ml-auto flex items-center gap-6">
               {user ? (
                 <>
-                  <Link href={user.role === "employer" ? "/employer" : "/me"} className="meta text-[11px] hover:text-brand">
+                  <NavLink href={user.role === "employer" ? "/employer" : "/me"}>
                     {user.role === "employer" ? "Dashboard" : "Your matches"}
-                  </Link>
+                  </NavLink>
                   <form action={signOut}>
                     <button className="meta text-[11px] text-white/60 hover:text-white">Sign out</button>
                   </form>
                 </>
               ) : (
                 <>
-                  <Link href="/signin" className="meta text-[11px] text-white/85 hover:text-brand">Sign in</Link>
+                  <NavLink href="/signin">Sign in</NavLink>
                   <Link href="/signup?role=employer" className="btn hidden border border-brand !px-5 !py-2.5 text-[11px] text-brand hover:bg-brand hover:text-white sm:inline-flex">
                     Post a job
                   </Link>
@@ -58,11 +57,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               )}
             </div>
           </div>
-          <nav className="flex gap-6 border-t border-white/10 px-5 py-3 md:hidden" aria-label="Main">
+          <nav className="flex gap-6 overflow-x-auto border-t border-white/10 px-5 py-1.5 md:hidden" aria-label="Main">
             {NAV.map(([href, label]) => (
-              <Link key={href} href={href} className="meta text-[11px] text-white/85">
-                {label}
-              </Link>
+              <NavLink key={href} href={href} className="shrink-0">{label}</NavLink>
             ))}
           </nav>
         </header>

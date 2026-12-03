@@ -1,14 +1,23 @@
 import Link from "next/link";
-import { JobLedgerHead, JobRow } from "@/components/job-row";
+import { JobLedger, JobRow } from "@/components/job-row";
 import { QuickMatch } from "@/components/quick-match";
-import { SegmentMark } from "@/components/ui";
+import { SearchBar, SegmentMark, SkillTicks } from "@/components/ui";
 import { SEGMENT_BLURB, SEGMENT_LABEL } from "@/lib/format";
 import { listJobs, segmentCounts } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
+const POPULAR = [
+  ["Transaction coordinator", "q=transaction+coordinator"],
+  ["Managing broker", "q=managing+broker"],
+  ["Escrow", "q=escrow"],
+  ["Engineering", "q=engineer"],
+  ["Remote", "workplace=remote"],
+] as const;
+
 export default async function Home() {
   const [jobs, counts] = await Promise.all([listJobs({}, 8), segmentCounts()]);
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
 
   return (
     <>
@@ -24,23 +33,31 @@ export default async function Home() {
           <polygon points="0 0 6 0 77.1 99.62 71.1 99.62" fill="#b72537" />
         </svg>
 
-        <div className="relative mx-auto grid max-w-[1240px] gap-14 px-5 pt-20 pb-24 md:px-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-20 lg:pt-28 lg:pb-32">
+        <div className="relative mx-auto grid max-w-[1240px] gap-14 px-5 pt-20 pb-24 md:px-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-20 lg:pt-24 lg:pb-28">
           <div>
             <p className="text-[19px] text-white/80">More roles. Less noise.</p>
-            <h1 className="display mt-6 text-[clamp(2.8rem,6.4vw,5.6rem)]">
+            <h1 className="display mt-5 text-[clamp(2.6rem,5.6vw,4.9rem)]">
               Real estate hiring, from the front desk to the corner office.
             </h1>
             <p className="mt-8 max-w-[34rem] text-[18px] leading-[1.6] text-white/70">
               Brokerages, real estate executives and proptech teams post their openings here. Create your profile and every
               role is ranked by how well you fit it, with the reasons spelled out.
             </p>
-            <form action="/jobs" className="mt-10 flex max-w-xl flex-col gap-2 sm:flex-row">
-              <label htmlFor="home-q" className="sr-only">Search roles</label>
-              <input id="home-q" name="q" placeholder="Title, skill or company" className="field sm:flex-1" />
-              <label htmlFor="home-loc" className="sr-only">Location</label>
-              <input id="home-loc" name="location" placeholder="City or state" className="field sm:w-44" />
-              <button className="btn-tape">Search</button>
-            </form>
+            <div className="mt-10 max-w-2xl">
+              <SearchBar idPrefix="home" />
+              <div className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-2 text-[14px]">
+                <span className="mr-2 text-white/50">Popular:</span>
+                {POPULAR.map(([label, query]) => (
+                  <Link
+                    key={label}
+                    href={`/jobs?${query}`}
+                    className="border border-white/15 px-3 py-1.5 text-white/80 transition-colors hover:border-white hover:text-white"
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
           <div className="lg:pt-10">
             <QuickMatch />
@@ -67,25 +84,32 @@ export default async function Home() {
 
       <section className="mx-auto max-w-[1240px] px-5 pt-24 md:px-8">
         <div className="mb-8 flex items-end justify-between gap-4">
-          <div>
-            <p className="meta text-brand">Latest roles</p>
-            <h2 className="display mt-4 text-[clamp(2rem,3.6vw,2.9rem)]">Posted this week</h2>
-          </div>
-          <Link href="/jobs" className="link-rule">All jobs</Link>
+          <h2 className="display text-[clamp(2rem,3.6vw,2.9rem)]">Latest roles</h2>
+          <Link href="/jobs" className="link-rule">All {total} jobs</Link>
         </div>
-        <JobLedgerHead showScore={false} />
-        <ul>
+        <JobLedger showScore={false}>
           {jobs.map((j) => (
             <JobRow key={j.id} job={j} />
           ))}
-        </ul>
+        </JobLedger>
       </section>
 
       <section className="mx-auto mt-28 max-w-[1240px] px-5 md:px-8">
         <div className="grid gap-12 bg-surface px-6 py-14 md:px-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div>
-            <p className="meta text-brand">The fit score</p>
-            <h2 className="display mt-4 text-[clamp(2rem,3.6vw,2.9rem)]">Read by people who know the business.</h2>
+            <h2 className="display text-[clamp(2rem,3.6vw,2.9rem)]">How the fit score reads you</h2>
+            <div className="mt-10 max-w-sm border-t border-ink pt-5" aria-hidden>
+              <div className="flex items-baseline justify-between">
+                <span className="text-[17px]">Escrow Officer</span>
+                <span className="text-[34px] leading-none tracking-[-0.02em] text-brand tabular-nums">
+                  86<span className="text-[16px]">%</span>
+                </span>
+              </div>
+              <div className="mt-3">
+                <SkillTicks have={5} of={6} />
+              </div>
+              <p className="mt-3 text-[14px] text-muted">Covers 5 of 6 core skills, including escrow and closing, notary and title and settlement.</p>
+            </div>
           </div>
           <div className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
             <div>
@@ -123,8 +147,7 @@ export default async function Home() {
       <section className="mx-auto mt-28 max-w-[1240px] px-5 md:px-8">
         <div className="grid items-end gap-10 border-t border-ink pt-12 md:grid-cols-[1fr_auto]">
           <div>
-            <p className="meta text-brand">For employers</p>
-            <h2 className="display mt-4 max-w-3xl text-[clamp(2rem,3.6vw,2.9rem)]">
+            <h2 className="display max-w-3xl text-[clamp(2rem,3.6vw,2.9rem)]">
               Hiring at a brokerage or proptech company? Post a role in about five minutes.
             </h2>
             <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-muted">

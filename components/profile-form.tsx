@@ -18,6 +18,7 @@ type P = {
 
 export function ResumeUpload({ hasResume }: { hasResume: boolean }) {
   const [name, setName] = useState<string | null>(null);
+  const [over, setOver] = useState(false);
   return (
     <ActionForm action={saveProfile}>
       {() => (
@@ -25,10 +26,29 @@ export function ResumeUpload({ hasResume }: { hasResume: boolean }) {
           <PreserveFields />
           <label
             htmlFor="resume"
-            className="flex cursor-pointer flex-col items-center justify-center border-2 border-dashed border-ink/25 bg-paper/60 px-5 py-8 text-center hover:border-ink has-focus-visible:outline-2 has-focus-visible:outline-brand"
+            onDragOver={(e) => {
+              e.preventDefault();
+              setOver(true);
+            }}
+            onDragLeave={() => setOver(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setOver(false);
+              const input = e.currentTarget.querySelector("input") as HTMLInputElement;
+              if (e.dataTransfer.files.length) {
+                input.files = e.dataTransfer.files;
+                setName(e.dataTransfer.files[0].name);
+              }
+            }}
+            className={`flex cursor-pointer flex-col items-center justify-center border border-dashed px-5 py-9 text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-brand ${
+              over ? "border-brand bg-brand-soft" : name ? "border-ink bg-surface" : "border-ink/30 bg-paper/60 hover:border-ink"
+            }`}
           >
-            <span className="">{name ?? (hasResume ? "Replace your resume" : "Choose your resume")}</span>
-            <span className="mt-1 text-sm text-muted">PDF, Word (.docx) or text, up to 5 MB</span>
+            <svg aria-hidden width="22" height="26" viewBox="0 0 22 26" className={`mb-3 ${name ? "text-brand" : "text-ink/50"}`}>
+              <path d="M1 1h13l7 7v17H1z M14 1v7h7" fill="none" stroke="currentColor" strokeWidth="1.3" />
+            </svg>
+            <span className="text-[16px]">{name ?? (hasResume ? "Drop a new resume here, or choose a file" : "Drop your resume here, or choose a file")}</span>
+            <span className="mt-1 text-sm text-muted">{name ? "Ready to upload" : "PDF, Word (.docx) or text, up to 5 MB"}</span>
             <input
               id="resume"
               name="resume"

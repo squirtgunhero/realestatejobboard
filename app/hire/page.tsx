@@ -17,8 +17,7 @@ export default function HirePage() {
     <section className="bg-ink text-white">
       <div className="mx-auto grid max-w-[1240px] gap-14 px-5 pt-20 pb-24 md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-28">
         <div>
-          <p className="meta text-brand">For employers</p>
-          <h1 className="display mt-6 text-[clamp(2.6rem,6vw,5rem)]">Find people who already know how real estate works.</h1>
+          <h1 className="display text-[clamp(2.6rem,5.6vw,4.6rem)]">Find people who already know how real estate works.</h1>
           <p className="mt-8 max-w-xl text-[18px] leading-[1.6] text-white/70">
             Every applicant arrives with a fit score against your role: the skills they cover, the ones they don&rsquo;t,
             and whether their level and location fit. You&rsquo;ll also see strong candidates who haven&rsquo;t applied.

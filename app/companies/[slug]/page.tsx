@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { JobLedgerHead, JobRow } from "@/components/job-row";
+import { JobLedger, JobRow } from "@/components/job-row";
 import { CompanyMark, Empty } from "@/components/ui";
 import { db, schema } from "@/lib/db";
 import { KIND_LABEL } from "@/lib/format";
@@ -46,8 +46,7 @@ export default async function CompanyPage({ params }: Props) {
       <h2 className="mt-12 mb-4 text-2xl">Open roles</h2>
       {jobs.length ? (
         <>
-          <JobLedgerHead showScore={false} />
-          <ul>{jobs.map((j) => <JobRow key={j.id} job={j} />)}</ul>
+          <JobLedger showScore={false}>{jobs.map((j) => <JobRow key={j.id} job={j} />)}</JobLedger>
         </>
       ) : (
         <Empty title={`${company.name} has no open roles right now`} />

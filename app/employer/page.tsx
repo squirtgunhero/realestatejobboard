@@ -47,10 +47,10 @@ export default async function EmployerPage() {
   return (
     <>
     <div className="bg-ink text-white">
-      <div className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-6 px-5 pt-14 pb-14 md:px-8">
+      <div className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-6 px-5 pt-12 pb-12 md:px-8">
         <div>
-          <p className="meta text-brand">{company.name}</p>
-          <h1 className="display mt-5 text-[clamp(2.4rem,5vw,4rem)]">Your roles</h1>
+          <p className="text-[15px] text-white/55">{company.name}</p>
+          <h1 className="display mt-4 text-[clamp(2.3rem,4.6vw,3.6rem)]">Your roles</h1>
         </div>
         <Link href="/employer/jobs/new" className="btn-tape">Post a job</Link>
       </div>

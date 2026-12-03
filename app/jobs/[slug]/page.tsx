@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApplyForm } from "@/components/apply-form";
-import { CompanyMark, Description, ScoreTape, SegmentTag } from "@/components/ui";
+import { CompanyMark, Description, ScoreTape, SegmentTag, SkillTicks } from "@/components/ui";
 import { currentUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { KIND_LABEL, SENIORITY_LABEL, WORKPLACE_LABEL, ago, salary } from "@/lib/format";
@@ -48,7 +48,10 @@ export default async function JobPage({ params }: Props) {
     <>
     <header className="bg-ink text-white">
       <div className="mx-auto max-w-[1240px] px-5 pt-10 pb-14 md:px-8">
-        <Link href="/jobs" className="link-rule text-[11px] text-white/60">All jobs</Link>
+        <Link href="/jobs" className="inline-flex items-center gap-2 text-[14px] text-white/60 hover:text-white">
+          <svg aria-hidden width="12" height="10" viewBox="0 0 12 10"><path d="M5 1L1 5l4 4M1 5h11" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg>
+          All jobs
+        </Link>
         <div className="mt-10 flex items-center gap-4">
           <CompanyMark company={job.company} size={48} />
           <div>
@@ -58,7 +61,7 @@ export default async function JobPage({ params }: Props) {
             <p className="text-[14.5px] text-white/55">{KIND_LABEL[job.company.kind]}, {job.company.location}</p>
           </div>
         </div>
-        <h1 className="display mt-10 max-w-4xl text-[clamp(2.4rem,5.4vw,4.4rem)]">{job.title}</h1>
+        <h1 className="display mt-8 max-w-4xl text-[clamp(2.3rem,4.8vw,3.9rem)]">{job.title}</h1>
         <p className="mt-6 max-w-2xl text-[19px] leading-normal text-white/70">{job.summary}</p>
         <div className="mt-8 flex flex-wrap items-center gap-6">
           <SegmentTag segment={job.segment} />
@@ -102,7 +105,7 @@ export default async function JobPage({ params }: Props) {
           )}
         </div>
 
-        <aside className="lg:sticky lg:top-6 lg:self-start">
+        <aside id="apply" className="lg:sticky lg:top-[92px] lg:self-start">
           <div className="bg-surface p-7">
             {isOwner ? (
               <>
@@ -112,6 +115,9 @@ export default async function JobPage({ params }: Props) {
             ) : match ? (
               <>
                 <ScoreTape score={match.score} />
+                <div className="mt-4">
+                  <SkillTicks have={match.matched.length} of={match.matched.length + match.missing.length} />
+                </div>
                 <ul className="mt-5 space-y-2.5 text-[15px] leading-snug">
                   {match.reasons.map((r) => (
                     <li key={r} className="relative pl-4 before:absolute before:top-[0.5em] before:left-0 before:h-px before:w-2 before:bg-brand">
@@ -156,6 +162,23 @@ export default async function JobPage({ params }: Props) {
           </div>
         </aside>
       </div>
+      {!isOwner && user?.role !== "employer" && job.status === "open" && !applied && (
+        <div aria-hidden className="h-16 lg:hidden" />
+      )}
+      {!isOwner && user?.role !== "employer" && job.status === "open" && !applied && (
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-white/10 bg-ink px-5 py-3 text-white lg:hidden">
+          <div className="min-w-0">
+            {match ? (
+              <p className="text-[15px]">
+                <span className={`text-[20px] tabular-nums ${match.score >= 70 ? "text-brand" : ""}`}>{match.score}%</span> fit
+              </p>
+            ) : (
+              <p className="truncate text-[15px] text-white/70">{pay ?? job.company.name}</p>
+            )}
+          </div>
+          <Link href="#apply" className="btn-tape shrink-0 !py-3">{match ? "Apply" : "See your fit"}</Link>
+        </div>
+      )}
     </div>
     </>
   );

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { quickMatch, type QuickMatch } from "@/app/actions";
+import { SkillTicks } from "./ui";
 
 const SAMPLE = `Office Manager, Coastal Living Realty — 2018 to Present
 Run a 60-agent office: agent onboarding, MLS access, Follow Up Boss setup.
@@ -16,11 +17,10 @@ export function QuickMatch() {
   return (
     <div className="bg-oxblood p-6 text-white md:p-8">
       <form action={action}>
-        <p className="meta text-brand">Try it</p>
-        <label htmlFor="qm-text" className="mt-4 block text-[24px] leading-tight">
+        <label htmlFor="qm-text" className="block text-[24px] leading-tight">
           See where you fit
         </label>
-        <p className="mt-2 text-[15px] text-white/65">Paste a few lines from your resume. Nothing is saved.</p>
+        <p className="mt-2 text-[15px] text-white/65">Paste a few lines from your resume to see your three closest roles. Nothing is saved.</p>
         <textarea
           id="qm-text"
           name="text"
@@ -55,23 +55,21 @@ export function QuickMatch() {
               ? `We picked up ${state.skills.length} skills. Your closest roles right now:`
               : "We didn't recognize many skills, so these are rough. Your closest roles:"}
           </p>
-          <ol className="mt-4 space-y-5">
+          <ol className="mt-4 space-y-4">
             {state.results.map((r) => (
-              <li key={r.slug} className="grid grid-cols-[1fr_96px] items-center gap-5">
+              <li key={r.slug} className="grid grid-cols-[1fr_auto] items-start gap-x-5 gap-y-3 border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
                 <div className="min-w-0">
                   <Link href={`/jobs/${r.slug}`} className="text-[16px] hover:text-brand">
                     {r.title}
                   </Link>
                   <p className="truncate text-[13.5px] text-white/55">{r.company}, {r.location}</p>
                 </div>
-                <div aria-label={`${r.score}% fit`}>
-                  <p className="text-[22px] tabular-nums">
-                    {r.score}
-                    <span className="text-[13px]">%</span>
-                  </p>
-                  <div className="mt-2 h-px w-full bg-white/15">
-                    <div className="fill-in h-full bg-brand" style={{ width: `${r.score}%` }} />
-                  </div>
+                <p aria-label={`${r.score}% fit`} className="text-right text-[24px] leading-none tabular-nums">
+                  {r.score}
+                  <span className="text-[13px]">%</span>
+                </p>
+                <div className="col-span-2 -mt-2">
+                  <SkillTicks have={r.have} of={r.of} tone="dark" />
                 </div>
               </li>
             ))}
