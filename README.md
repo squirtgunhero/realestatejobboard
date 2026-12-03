@@ -59,7 +59,7 @@ Production runs on Vercel with Supabase Postgres.
 
 1. **Database.** Apply the SQL files in `drizzle/` to the Supabase project in order (SQL editor, or `DATABASE_URL=... npx drizzle-kit migrate`). Then apply `supabase/security.sql`: it turns on row level security for every table, so Supabase's public API (the anon and authenticated keys) can read nothing, and creates the `maverix_app` role the app connects as.
 2. **Vercel environment variables:**
-   - `DATABASE_URL`: the Supabase transaction pooler (port 6543) with the app role, e.g. `postgres://maverix_app.<project-ref>:<password>@aws-1-us-east-1.pooler.supabase.com:6543/postgres`
+   - `DATABASE_URL`: the Supabase transaction pooler (port 6543) with the app role, copy the host from Supabase → Connect → Transaction pooler, e.g. `postgres://maverix_app.<project-ref>:<password>@aws-0-us-east-1.pooler.supabase.com:6543/postgres`
    - `DATA_ENCRYPTION_KEY`: from `npm run key`
 3. **Schema changes:** edit `lib/db/schema.ts`, run `npx drizzle-kit generate`, and apply the new file in `drizzle/` to Supabase before deploying the code that needs it.
 
