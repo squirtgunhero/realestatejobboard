@@ -1,8 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JobForm } from "@/components/employer-forms";
+import { PageBand } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { employerCompany } from "@/lib/queries";
@@ -17,12 +17,13 @@ export default async function EditJobPage({ params }: { params: Promise<{ id: st
   const job = await db.select().from(schema.jobs).where(and(eq(schema.jobs.id, id), eq(schema.jobs.companyId, company.id))).get();
   if (!job) notFound();
   return (
-    <div className="mx-auto max-w-3xl px-5 pt-10">
-      <Link href={`/employer/jobs/${job.id}`} className="text-[15px] text-muted hover:text-ink">{job.title}</Link>
-      <h1 className="display mt-4 text-[clamp(2.2rem,5vw,3.2rem)]">Edit job</h1>
-      <div className="mt-10">
-        <JobForm job={job} />
+    <>
+      <PageBand label={job.title} title="Edit job" />
+      <div className="mx-auto max-w-[1240px] px-5 pt-12 md:px-8">
+        <div className="max-w-3xl">
+          <JobForm job={job} />
+        </div>
       </div>
-    </div>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CompanyMark, PageTitle } from "@/components/ui";
+import { CompanyMark, PageBand } from "@/components/ui";
 import { db, schema } from "@/lib/db";
 import { KIND_LABEL } from "@/lib/format";
 
@@ -21,23 +21,23 @@ export default async function CompaniesPage() {
 
   return (
     <div className="mx-auto max-w-[1240px] px-5 pt-12 md:px-8">
-      <PageTitle title="Companies hiring">
+      <PageBand title="Companies hiring">
         Brokerages, title and lending shops, investors and proptech teams with open roles.
-      </PageTitle>
+      </PageBand>
       <ul className="grid sm:grid-cols-2 lg:grid-cols-3">
         {hiring.map(({ company, open }) => (
           <li key={company.id} className="group relative border-b border-ink/12 py-7 sm:pr-8">
             <div className="flex items-center gap-4">
               <CompanyMark company={company} />
               <div className="min-w-0">
-                <Link href={`/companies/${company.slug}`} className="text-[17px] font-bold after:absolute after:inset-0 group-hover:underline group-hover:decoration-tape group-hover:underline-offset-4">
+                <Link href={`/companies/${company.slug}`} className="text-[17px] after:absolute after:inset-0 group-hover:underline group-hover:decoration-brand group-hover:underline-offset-4">
                   {company.name}
                 </Link>
                 <p className="text-[15px] text-muted">{KIND_LABEL[company.kind]}, {company.location}</p>
               </div>
             </div>
             <p className="mt-4 line-clamp-2 text-[15px] leading-relaxed text-ink/80">{company.about}</p>
-            <p className="mt-3 text-[15px] font-semibold">{open} open {open === 1 ? "role" : "roles"}</p>
+            <p className="mt-3 text-[15px] font-medium">{open} open {open === 1 ? "role" : "roles"}</p>
           </li>
         ))}
       </ul>

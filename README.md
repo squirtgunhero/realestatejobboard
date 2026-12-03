@@ -46,7 +46,7 @@ Every score comes with plain-language reasons. Tune weights in `scoreOne`.
 
 ## Stack
 
-Next.js 16 (App Router, server actions), Tailwind CSS 4, Drizzle ORM on libSQL/SQLite, `unpdf` and `mammoth` for resume parsing, Archivo variable font. Auth is email and password (scrypt) with database sessions in an httpOnly cookie.
+Next.js 16 (App Router, server actions), Tailwind CSS 4, Drizzle ORM on libSQL/SQLite, `unpdf` and `mammoth` for resume parsing. Styling follows the MAVERIX brand kit: black, oxblood #290E0C, stone #EFEDEB and wordmark red #B72537, with Helvetica Neue (Archivo as the fallback where it isn't installed) and the official wordmark inlined in `components/ui.tsx`. Auth is email and password (scrypt) with database sessions in an httpOnly cookie.
 
 ## Deploying
 

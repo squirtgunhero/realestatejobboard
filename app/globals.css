@@ -2,24 +2,23 @@
 @import "@fontsource-variable/archivo/wdth.css";
 
 /*
-  MAVERIX tokens
-  limestone paper, deep ink, and one loud color borrowed from surveyor's
-  flagging tape — used only where the product says "this fits you".
+  MAVERIX tokens, from the MAVERIX brand kit (maverixadvisory.com/maverix-brand-kit):
+  #000000 black, #290E0C oxblood, #EFEDEB stone, #FFFFFF white, and the
+  wordmark red #B72537. Type is Helvetica Neue at regular weight, as on the
+  MAVERIX site; Archivo stands in where Helvetica Neue isn't installed.
 */
 @theme {
-  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Helvetica Neue", Helvetica, "Archivo Variable", Arial, sans-serif;
 
-  --color-paper: #e9ebe6;
-  --color-surface: #f6f7f4;
-  --color-ink: #17212b;
-  --color-muted: #56636c;
-  --color-line: #c9cec6;
-  --color-tape: #e4336b;
-  --color-tape-deep: #b81f50;
-
-  --color-seg-brokerage: #2f5d4f;
-  --color-seg-executive: #2c3f66;
-  --color-seg-proptech: #6a4bc4;
+  --color-ink: #000000;
+  --color-oxblood: #290e0c;
+  --color-paper: #efedeb;
+  --color-surface: #ffffff;
+  --color-muted: #6b6260;
+  --color-line: #d6d1cc;
+  --color-brand: #b72537;
+  --color-brand-deep: #8f1a2a;
+  --color-brand-soft: #f3dfe1;
 }
 
 @layer base {
@@ -27,16 +26,15 @@
     background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-variation-settings: "wdth" 100;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: var(--color-tape);
+    background: var(--color-brand);
     color: white;
   }
   :focus-visible {
-    outline: 2px solid var(--color-tape);
+    outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
   input,
@@ -46,79 +44,93 @@
   }
 }
 
-@utility wide {
-  font-variation-settings: "wdth" 125;
-}
-@utility narrow {
-  font-variation-settings: "wdth" 75;
-}
-
 @layer components {
+  /* Headlines: large, regular weight, tight but not crushed. */
   .display {
-    font-variation-settings: "wdth" 125;
-    font-weight: 800;
-    letter-spacing: -0.035em;
-    line-height: 0.92;
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.04;
   }
   .prose-job h2 {
-    @apply mt-9 mb-3 text-lg font-bold;
-    font-variation-settings: "wdth" 112;
+    @apply mt-10 mb-3 text-[13px] font-normal tracking-[0.3em] text-brand uppercase;
   }
   .prose-job p {
-    @apply my-3 max-w-[68ch] text-[16.5px] leading-[1.65] text-ink/90;
+    @apply my-3 max-w-[68ch] text-[17px] leading-[1.65] text-ink/85;
   }
   .prose-job ul {
-    @apply my-3 max-w-[68ch] space-y-2;
+    @apply my-3 max-w-[68ch] space-y-2.5;
   }
   .prose-job li {
-    @apply relative pl-5 text-[16.5px] leading-[1.6] text-ink/90;
+    @apply relative pl-6 text-[17px] leading-[1.6] text-ink/85;
   }
   .prose-job li::before {
     content: "";
-    @apply absolute top-[0.62em] left-0 h-[7px] w-[7px] bg-ink/40;
+    @apply absolute top-[0.8em] left-0 h-px w-3 bg-brand;
   }
 }
 
-/* The one orchestrated moment: the score tape draws itself in. */
-@keyframes tape-in {
+/* Small tracked labels, the MAVERIX site's section markers. Used only where they name a section. */
+@utility meta {
+  @apply text-[12px] font-normal tracking-[0.3em] uppercase;
+}
+
+@utility field {
+  @apply w-full border border-line bg-surface px-3.5 py-3 text-[15px] text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none;
+}
+
+@utility label {
+  @apply mb-2 block text-[14px] text-ink;
+}
+
+@utility hint {
+  @apply mt-1.5 text-[13.5px] text-muted;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 text-[12px] tracking-[0.25em] uppercase transition-colors disabled:opacity-50;
+}
+
+@utility btn-ink {
+  @apply btn bg-ink text-white hover:bg-brand;
+}
+
+@utility btn-tape {
+  @apply btn bg-brand text-white hover:bg-brand-deep;
+}
+
+@utility btn-line {
+  @apply btn border border-current text-current hover:border-brand hover:text-brand;
+}
+
+/* Text link in the MAVERIX style: tracked caps over a thin rule. */
+@utility link-rule {
+  @apply inline-block border-b border-current pb-1.5 text-[12px] tracking-[0.25em] uppercase hover:border-brand hover:text-brand;
+}
+
+/* The one orchestrated moment: the red leg of the R draws across the hero. */
+@keyframes leg-draw {
+  from {
+    clip-path: inset(0 100% 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.leg-draw {
+  animation: leg-draw 1100ms cubic-bezier(0.6, 0, 0.2, 1) 150ms both;
+}
+@keyframes fill-in {
   from {
     transform: scaleX(0);
   }
 }
-.tape-fill {
+.fill-in {
   transform-origin: left;
-  animation: tape-in 700ms cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  animation: fill-in 700ms cubic-bezier(0.2, 0.7, 0.1, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .tape-fill {
+  .leg-draw,
+  .fill-in {
     animation: none;
   }
-}
-
-@utility field {
-  @apply w-full rounded-md border border-line bg-surface px-3 py-2.5 text-[15px] text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none;
-}
-
-@utility label {
-  @apply mb-1.5 block text-sm font-semibold text-ink;
-}
-
-@utility hint {
-  @apply mt-1 text-sm text-muted;
-}
-
-@utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-[15px] font-semibold transition-colors disabled:opacity-50;
-}
-
-@utility btn-ink {
-  @apply btn bg-ink text-paper hover:bg-black;
-}
-
-@utility btn-tape {
-  @apply btn bg-tape text-white hover:bg-tape-deep;
-}
-
-@utility btn-line {
-  @apply btn border border-ink/25 text-ink hover:border-ink;
 }

@@ -7,75 +7,104 @@ import { signOut } from "./actions";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "MAVERIX Jobs — Careers in real estate", template: "%s | MAVERIX Jobs" },
+  title: { default: "MAVERIX Careers — Jobs in real estate", template: "%s | MAVERIX Careers" },
   description:
     "Jobs at brokerages, in the real estate C-suite and at proptech companies. Create your profile and see every role ranked by fit.",
 };
+
+const NAV = [
+  ["/jobs", "Jobs"],
+  ["/companies", "Companies"],
+  ["/hire", "For employers"],
+] as const;
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const user = await currentUser();
   return (
     <html lang="en">
-      <body className="min-h-dvh">
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-ink focus:px-3 focus:py-2 focus:text-paper">
+      <body className="flex min-h-dvh flex-col">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:bg-brand focus:px-3 focus:py-2 focus:text-white">
           Skip to content
         </a>
-        <header className="border-b border-ink/12">
-          <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-8 px-5 md:px-8">
-            <Link href="/" aria-label="MAVERIX Jobs home">
-              <Wordmark />
+        <header className="bg-ink text-white">
+          <div className="mx-auto flex h-[76px] max-w-[1240px] items-center gap-10 px-5 md:px-8">
+            <Link href="/" aria-label="MAVERIX Careers home" className="shrink-0">
+              <Wordmark height={15} />
             </Link>
-            <nav className="hidden items-center gap-6 text-[15px] font-medium md:flex">
-              <Link href="/jobs" className="hover:text-tape">Jobs</Link>
-              <Link href="/companies" className="hover:text-tape">Companies</Link>
-              <Link href="/hire" className="hover:text-tape">For employers</Link>
+            <nav className="hidden items-center gap-8 md:flex" aria-label="Main">
+              {NAV.map(([href, label]) => (
+                <Link key={href} href={href} className="meta text-[11px] text-white/85 hover:text-brand">
+                  {label}
+                </Link>
+              ))}
             </nav>
-            <div className="ml-auto flex items-center gap-3 text-[15px]">
+            <div className="ml-auto flex items-center gap-6">
               {user ? (
                 <>
-                  <Link href={user.role === "employer" ? "/employer" : "/me"} className="font-semibold hover:text-tape">
+                  <Link href={user.role === "employer" ? "/employer" : "/me"} className="meta text-[11px] hover:text-brand">
                     {user.role === "employer" ? "Dashboard" : "Your matches"}
                   </Link>
                   <form action={signOut}>
-                    <button className="text-muted hover:text-ink">Sign out</button>
+                    <button className="meta text-[11px] text-white/60 hover:text-white">Sign out</button>
                   </form>
                 </>
               ) : (
                 <>
-                  <Link href="/signin" className="font-medium hover:text-tape">Sign in</Link>
-                  <Link href="/signup?role=employer" className="btn-ink hidden !py-2 sm:inline-flex">Post a job</Link>
+                  <Link href="/signin" className="meta text-[11px] text-white/85 hover:text-brand">Sign in</Link>
+                  <Link href="/signup?role=employer" className="btn hidden border border-brand !px-5 !py-2.5 text-[11px] text-brand hover:bg-brand hover:text-white sm:inline-flex">
+                    Post a job
+                  </Link>
                 </>
               )}
             </div>
           </div>
-          <nav className="flex gap-5 border-t border-ink/10 px-5 py-2.5 text-[15px] font-medium md:hidden">
-            <Link href="/jobs">Jobs</Link>
-            <Link href="/companies">Companies</Link>
-            <Link href="/hire">For employers</Link>
+          <nav className="flex gap-6 border-t border-white/10 px-5 py-3 md:hidden" aria-label="Main">
+            {NAV.map(([href, label]) => (
+              <Link key={href} href={href} className="meta text-[11px] text-white/85">
+                {label}
+              </Link>
+            ))}
           </nav>
         </header>
-        <main id="main">{children}</main>
-        <footer className="mt-28 border-t border-ink/12">
-          <div className="mx-auto grid max-w-[1240px] gap-8 px-5 py-12 text-[15px] md:grid-cols-[1fr_auto_auto] md:px-8">
+
+        <main id="main" className="flex-1">{children}</main>
+
+        <footer className="mt-28 bg-ink text-white">
+          <div className="mx-auto grid max-w-[1240px] gap-12 px-5 pt-16 pb-10 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:px-8">
             <div>
-              <Wordmark />
-              <p className="mt-3 max-w-sm text-muted">
-                Hiring for real estate: brokerage staff, executives and the people building its software.
+              <Wordmark height={13} />
+              <p className="mt-6 max-w-xs text-[20px] leading-snug">
+                Hiring for the people who run real estate.
               </p>
             </div>
-            <ul className="space-y-2">
-              <li><Link href="/jobs?segment=brokerage" className="hover:text-tape">Brokerage staff</Link></li>
-              <li><Link href="/jobs?segment=executive" className="hover:text-tape">Executive</Link></li>
-              <li><Link href="/jobs?segment=proptech" className="hover:text-tape">PropTech</Link></li>
-            </ul>
-            <ul className="space-y-2">
-              <li><Link href="/signup" className="hover:text-tape">Create your profile</Link></li>
-              <li><Link href="/hire" className="hover:text-tape">Post a job</Link></li>
-              <li><Link href="/companies" className="hover:text-tape">Companies</Link></li>
-            </ul>
+            <FooterCol title="Explore" links={[["/jobs?segment=brokerage", "Brokerage staff"], ["/jobs?segment=executive", "Executive"], ["/jobs?segment=proptech", "PropTech"]]} />
+            <FooterCol title="Careers" links={[["/signup", "Create your profile"], ["/hire", "Post a job"], ["/companies", "Companies"]]} />
+            <FooterCol title="MAVERIX" links={[["https://maverixadvisory.com", "MAVERIX Advisory"], ["https://maverixadvisory.com/solutions", "Solutions"], ["https://maverixadvisory.com/about", "About"]]} />
+          </div>
+          <div className="mx-auto max-w-[1240px] border-t border-white/10 px-5 py-6 md:px-8">
+            <p className="meta text-[11px] text-white/50">{new Date().getFullYear()} © MAVERIX. All rights reserved</p>
           </div>
         </footer>
       </body>
     </html>
+  );
+}
+
+function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
+  return (
+    <div>
+      <p className="meta text-[11px] text-brand">{title}</p>
+      <ul className="mt-5 space-y-4">
+        {links.map(([href, label]) => (
+          <li key={href}>
+            {href.startsWith("http") ? (
+              <a href={href} className="link-rule text-[11px] text-white/85">{label}</a>
+            ) : (
+              <Link href={href} className="link-rule text-[11px] text-white/85">{label}</Link>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

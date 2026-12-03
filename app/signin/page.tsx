@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import { SignInForm } from "@/components/auth-forms";
+import { PageBand } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Sign in" };
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;
   return (
-    <div className="mx-auto max-w-md px-5 pt-16">
-      <h1 className="display text-[2.8rem]">Sign in</h1>
-      <div className="mt-8">
-        <SignInForm next={next} />
+    <>
+      <PageBand title="Sign in" />
+      <div className="mx-auto max-w-[1240px] px-5 pt-12 md:px-8">
+        <div className="max-w-md">
+          <SignInForm next={next} />
+        </div>
       </div>
-    </div>
+    </>
   );
 }

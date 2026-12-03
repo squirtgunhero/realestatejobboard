@@ -32,18 +32,18 @@ export default async function CompanyPage({ params }: Props) {
           <p className="mt-5 max-w-[62ch] text-[17px] leading-relaxed text-ink/85">{company.about}</p>
         </div>
         <dl className="space-y-4 self-end text-[15px]">
-          <div><dt className="text-muted">Type</dt><dd className="font-semibold">{KIND_LABEL[company.kind]}</dd></div>
-          {company.location && <div><dt className="text-muted">Headquarters</dt><dd className="font-semibold">{company.location}</dd></div>}
-          {company.size && <div><dt className="text-muted">Size</dt><dd className="font-semibold">{company.size}</dd></div>}
+          <div><dt className="text-muted">Type</dt><dd className="font-medium">{KIND_LABEL[company.kind]}</dd></div>
+          {company.location && <div><dt className="text-muted">Headquarters</dt><dd className="font-medium">{company.location}</dd></div>}
+          {company.size && <div><dt className="text-muted">Size</dt><dd className="font-medium">{company.size}</dd></div>}
           {company.website && (
             <div>
               <dt className="text-muted">Website</dt>
-              <dd><a href={company.website} rel="noopener nofollow" target="_blank" className="font-semibold underline underline-offset-4">{company.website.replace(/^https?:\/\//, "")}</a></dd>
+              <dd><a href={company.website} rel="noopener nofollow" target="_blank" className="font-medium underline underline-offset-4">{company.website.replace(/^https?:\/\//, "")}</a></dd>
             </div>
           )}
         </dl>
       </div>
-      <h2 className="mt-12 mb-4 text-2xl font-extrabold wide tracking-tight">Open roles</h2>
+      <h2 className="mt-12 mb-4 text-2xl">Open roles</h2>
       {jobs.length ? (
         <>
           <JobLedgerHead showScore={false} />

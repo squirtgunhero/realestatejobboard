@@ -23,12 +23,12 @@ export function ActionForm({
     <form action={formAction} className={className} encType={encType}>
       {children(state)}
       {state?.error && (
-        <p role="alert" className="mt-4 rounded-md border border-tape/40 bg-tape/8 px-3 py-2.5 text-[15px] font-medium text-tape-deep">
+        <p role="alert" className="mt-4 border-l-2 border-brand bg-brand-soft px-4 py-3 text-[15px] text-brand-deep">
           {state.error}
         </p>
       )}
       {state?.ok && (
-        <p role="status" className="mt-4 text-[15px] font-medium text-seg-brokerage">
+        <p role="status" className="mt-4 border-l-2 border-ink pl-4 text-[15px] text-ink">
           {state.ok}
         </p>
       )}

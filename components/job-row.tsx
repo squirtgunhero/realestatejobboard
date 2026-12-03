@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { JobWithCompany } from "@/lib/queries";
-import { ago, salary, WORKPLACE_LABEL } from "@/lib/format";
+import { SEGMENT_LABEL, ago, salary, WORKPLACE_LABEL } from "@/lib/format";
 import { CompanyMark, ScoreTape, SegmentMark } from "./ui";
+
+const COLS = "md:grid-cols-[44px_minmax(0,1fr)_180px_130px_96px]";
 
 /**
  * One listing in a scannable ledger: who, what, where, pay, age, and fit.
@@ -10,19 +12,20 @@ import { CompanyMark, ScoreTape, SegmentMark } from "./ui";
 export function JobRow({ job, score }: { job: JobWithCompany; score?: number }) {
   const pay = salary(job.salaryMin, job.salaryMax);
   return (
-    <li className="group relative border-b border-ink/12">
-      <div className="grid grid-cols-[44px_1fr] gap-x-4 gap-y-2 py-5 md:grid-cols-[44px_minmax(0,1fr)_170px_120px_92px] md:items-center md:gap-x-6">
+    <li className="group @container relative border-b border-ink/12">
+      <div className={`grid grid-cols-[44px_1fr] gap-x-5 gap-y-2 py-6 md:items-center md:gap-x-7 ${COLS}`}>
         <CompanyMark company={job.company} />
         <div className="min-w-0">
-          <Link
-            href={`/jobs/${job.slug}`}
-            className="text-[17px] leading-snug font-bold after:absolute after:inset-0 group-hover:underline group-hover:decoration-tape group-hover:decoration-2 group-hover:underline-offset-4"
-          >
+          <Link href={`/jobs/${job.slug}`} className="text-[19px] leading-snug after:absolute after:inset-0 group-hover:text-brand">
             {job.title}
           </Link>
-          <p className="mt-0.5 flex items-center gap-2 text-[15px] text-muted">
-            <SegmentMark segment={job.segment} size={8} />
+          <p className="mt-1 flex items-center gap-2.5 text-[14.5px] text-muted">
             <span className="truncate">{job.company.name}</span>
+            <span aria-hidden className="hidden text-ink/25 @3xl:inline">/</span>
+            <span className="inline-flex shrink-0 items-center gap-1.5" title={SEGMENT_LABEL[job.segment]}>
+              <SegmentMark segment={job.segment} size={6} />
+              <span className="sr-only @3xl:not-sr-only">{SEGMENT_LABEL[job.segment]}</span>
+            </span>
           </p>
         </div>
         <div className="col-start-2 text-[15px] md:col-start-auto">
@@ -30,12 +33,10 @@ export function JobRow({ job, score }: { job: JobWithCompany; score?: number }) 
           <p className="text-muted">{WORKPLACE_LABEL[job.workplace]}</p>
         </div>
         <div className="col-start-2 flex gap-4 text-[15px] md:col-start-auto md:block">
-          <p className="font-semibold tabular-nums">{pay ?? <span className="font-normal text-muted">Pay not listed</span>}</p>
+          <p className="tabular-nums">{pay ?? <span className="text-muted">Pay not listed</span>}</p>
           <p className="text-muted">{ago(job.createdAt)}</p>
         </div>
-        <div className="col-start-2 md:col-start-auto">
-          {score !== undefined ? <ScoreTape score={score} compact /> : null}
-        </div>
+        <div className="col-start-2 md:col-start-auto">{score !== undefined ? <ScoreTape score={score} compact /> : null}</div>
       </div>
     </li>
   );
@@ -43,11 +44,11 @@ export function JobRow({ job, score }: { job: JobWithCompany; score?: number }) 
 
 export function JobLedgerHead({ showScore }: { showScore: boolean }) {
   return (
-    <div className="hidden grid-cols-[44px_minmax(0,1fr)_170px_120px_92px] gap-x-6 border-b border-ink pb-2 text-sm font-semibold text-muted md:grid">
+    <div className={`meta hidden gap-x-7 border-b border-ink pb-3 text-[11px] text-muted md:grid ${COLS}`}>
       <span />
       <span>Role</span>
       <span>Location</span>
-      <span>Pay and posted</span>
+      <span>Pay</span>
       <span>{showScore ? "Your fit" : ""}</span>
     </div>
   );

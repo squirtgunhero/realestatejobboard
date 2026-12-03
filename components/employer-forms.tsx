@@ -66,9 +66,9 @@ export function JobForm({ job }: { job: Job | null }) {
               <legend className="label">Who is this role for?</legend>
               <div className="grid gap-2 md:grid-cols-3">
                 {(["brokerage", "executive", "proptech"] as const).map((seg) => (
-                  <label key={seg} className="cursor-pointer rounded-lg border border-ink/20 bg-surface p-4 has-checked:border-ink has-checked:ring-1 has-checked:ring-ink has-focus-visible:outline-2 has-focus-visible:outline-tape">
+                  <label key={seg} className="cursor-pointer border border-ink/20 bg-surface p-4 has-checked:border-ink has-checked:ring-1 has-checked:ring-ink has-focus-visible:outline-2 has-focus-visible:outline-brand">
                     <input type="radio" name="segment" value={seg} defaultChecked={(v("segment") || "brokerage") === seg} className="sr-only" />
-                    <span className="flex items-center gap-2 font-bold">
+                    <span className="flex items-center gap-2">
                       <SegmentMark segment={seg} /> {SEGMENT_LABEL[seg]}
                     </span>
                     <span className="mt-1 block text-sm leading-snug text-muted">{SEGMENT_BLURB[seg]}</span>
@@ -151,8 +151,8 @@ export function JobForm({ job }: { job: Job | null }) {
               </div>
             </div>
 
-            <details className="rounded-lg border border-ink/15 bg-surface p-5" open={!!job}>
-              <summary className="cursor-pointer font-bold">Skills to match on</summary>
+            <details className=" border border-ink/15 bg-surface p-5" open={!!job}>
+              <summary className="cursor-pointer">Skills to match on</summary>
               <p className="mt-2 text-[15px] text-muted">
                 {job
                   ? "These drive half of each candidate's score."
@@ -161,10 +161,10 @@ export function JobForm({ job }: { job: Job | null }) {
               <div className="mt-5 grid gap-6 md:grid-cols-2">
                 {GROUPS.map((g) => (
                   <fieldset key={g}>
-                    <legend className="mb-2 text-sm font-semibold text-muted">{g}</legend>
+                    <legend className="mb-2 text-sm font-medium text-muted">{g}</legend>
                     <div className="flex flex-wrap gap-1.5">
                       {SKILLS.filter((sk) => sk.group === g).map((sk) => (
-                        <label key={sk.label} className="cursor-pointer rounded-full border border-ink/20 px-2.5 py-1 text-[14px] has-checked:border-ink has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-tape">
+                        <label key={sk.label} className="cursor-pointer border border-ink/20 px-2.5 py-1 text-[14px] has-checked:border-ink has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-brand">
                           <input type="checkbox" name="skills" value={sk.label} defaultChecked={job?.skills.includes(sk.label)} className="sr-only" />
                           {sk.label}
                         </label>

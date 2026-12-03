@@ -21,7 +21,7 @@ export function SignInForm({ next }: { next?: string }) {
           </div>
           <Submit pendingText="Signing in…" className="btn-ink w-full">Sign in</Submit>
           <p className="text-center text-[15px] text-muted">
-            New here? <Link href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-ink underline underline-offset-4">Create an account</Link>
+            New here? <Link href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-medium text-ink underline underline-offset-4">Create an account</Link>
           </p>
         </>
       )}
@@ -45,7 +45,7 @@ export function SignUpForm({ role: initialRole, next }: { role: "candidate" | "e
               ] as const).map(([value, title, sub]) => (
                 <label
                   key={value}
-                  className={`cursor-pointer rounded-lg border px-4 py-3 has-focus-visible:outline-2 has-focus-visible:outline-tape ${
+                  className={`cursor-pointer border px-4 py-3 has-focus-visible:outline-2 has-focus-visible:outline-brand ${
                     role === value ? "border-ink bg-ink text-paper" : "border-ink/20 bg-surface hover:border-ink"
                   }`}
                 >
@@ -57,7 +57,7 @@ export function SignUpForm({ role: initialRole, next }: { role: "candidate" | "e
                     onChange={() => setRole(value)}
                     className="sr-only"
                   />
-                  <span className="block font-bold">{title}</span>
+                  <span className="block">{title}</span>
                   <span className={`block text-sm ${role === value ? "text-paper/70" : "text-muted"}`}>{sub}</span>
                 </label>
               ))}
@@ -78,7 +78,7 @@ export function SignUpForm({ role: initialRole, next }: { role: "candidate" | "e
           </div>
           <Submit pendingText="Creating account…" className="btn-ink w-full">Create account</Submit>
           <p className="text-center text-[15px] text-muted">
-            Have an account? <Link href={`/signin${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-ink underline underline-offset-4">Sign in</Link>
+            Have an account? <Link href={`/signin${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-medium text-ink underline underline-offset-4">Sign in</Link>
           </p>
         </>
       )}

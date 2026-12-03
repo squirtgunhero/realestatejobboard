@@ -2,7 +2,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CompanyForm } from "@/components/employer-forms";
-import { Empty, SegmentMark } from "@/components/ui";
+import { Empty, PageBand, SegmentMark } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { ago } from "@/lib/format";
@@ -16,13 +16,16 @@ export default async function EmployerPage() {
 
   if (!company) {
     return (
-      <div className="mx-auto max-w-2xl px-5 pt-12">
-        <h1 className="display text-[clamp(2.2rem,5vw,3.2rem)]">Set up your company</h1>
-        <p className="mt-4 text-lg text-muted">Candidates see this on every role you post. You can change it later.</p>
-        <div className="mt-8">
-          <CompanyForm company={null} />
+      <>
+        <PageBand label="Step 1 of 2" title="Set up your company">
+          Candidates see this on every role you post. You can change it later.
+        </PageBand>
+        <div className="mx-auto max-w-[1240px] px-5 pt-12 md:px-8">
+          <div className="max-w-2xl">
+            <CompanyForm company={null} />
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
@@ -42,14 +45,17 @@ export default async function EmployerPage() {
   const closed = rows.filter((r) => r.job.status === "closed");
 
   return (
-    <div className="mx-auto max-w-[1240px] px-5 pt-12 md:px-8">
-      <div className="flex flex-wrap items-end justify-between gap-6 border-b border-ink/15 pb-8">
+    <>
+    <div className="bg-ink text-white">
+      <div className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-6 px-5 pt-14 pb-14 md:px-8">
         <div>
-          <p className="text-[17px] font-semibold text-muted">{company.name}</p>
-          <h1 className="display mt-2 text-[clamp(2.4rem,5vw,3.8rem)]">Your roles</h1>
+          <p className="meta text-brand">{company.name}</p>
+          <h1 className="display mt-5 text-[clamp(2.4rem,5vw,4rem)]">Your roles</h1>
         </div>
-        <Link href="/employer/jobs/new" className="btn-tape !px-6 !py-3">Post a job</Link>
+        <Link href="/employer/jobs/new" className="btn-tape">Post a job</Link>
       </div>
+    </div>
+    <div className="mx-auto max-w-[1240px] px-5 md:px-8">
 
       {rows.length === 0 ? (
         <div className="mt-10">
@@ -66,14 +72,15 @@ export default async function EmployerPage() {
 
       <section className="mt-20 grid gap-8 border-t border-ink pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         <div>
-          <h2 className="text-2xl font-extrabold wide tracking-tight">Company profile</h2>
+          <h2 className="display text-[32px]">Company profile</h2>
           <p className="mt-2 text-muted">
-            Shown on your <Link href={`/companies/${company.slug}`} className="font-semibold text-ink underline underline-offset-4">company page</Link> and every role.
+            Shown on your <Link href={`/companies/${company.slug}`} className="font-medium text-ink underline underline-offset-4">company page</Link> and every role.
           </p>
         </div>
         <CompanyForm company={company} />
       </section>
     </div>
+    </>
   );
 }
 
@@ -86,8 +93,8 @@ function RoleTable({
 }) {
   return (
     <section className="mt-10">
-      <h2 className="text-lg font-bold">{title}</h2>
-      <div className="mt-3 hidden grid-cols-[minmax(0,1fr)_120px_120px_120px] gap-6 border-b border-ink pb-2 text-sm font-semibold text-muted md:grid">
+      <h2 className="text-lg">{title}</h2>
+      <div className="mt-3 hidden grid-cols-[minmax(0,1fr)_120px_120px_120px] gap-6 border-b border-ink pb-2 text-sm font-medium text-muted md:grid">
         <span>Role</span>
         <span>Applicants</span>
         <span>Best fit</span>
@@ -97,7 +104,7 @@ function RoleTable({
         {rows.map(({ job, applicants, fresh, best }) => (
           <li key={job.id} className="group relative grid gap-1 border-b border-ink/12 py-4 md:grid-cols-[minmax(0,1fr)_120px_120px_120px] md:items-center md:gap-6">
             <div className="min-w-0">
-              <Link href={`/employer/jobs/${job.id}`} className="font-bold after:absolute after:inset-0 group-hover:underline group-hover:decoration-tape group-hover:underline-offset-4">
+              <Link href={`/employer/jobs/${job.id}`} className=" after:absolute after:inset-0 group-hover:underline group-hover:decoration-brand group-hover:underline-offset-4">
                 {job.title}
               </Link>
               <p className="flex items-center gap-2 text-[15px] text-muted">
@@ -105,10 +112,10 @@ function RoleTable({
               </p>
             </div>
             <p className="text-[15px]">
-              <span className="font-semibold tabular-nums">{applicants}</span>
-              {fresh > 0 && <span className="ml-2 rounded-full bg-tape px-2 py-0.5 text-xs font-bold text-white">{fresh} new</span>}
+              <span className="font-medium tabular-nums">{applicants}</span>
+              {fresh > 0 && <span className="ml-2 bg-brand px-2 py-0.5 text-xs text-white">{fresh} new</span>}
             </p>
-            <p className={`text-[15px] font-semibold tabular-nums ${best && best >= 70 ? "text-tape-deep" : ""}`}>{best != null ? `${best}%` : "—"}</p>
+            <p className={`text-[15px] font-medium tabular-nums ${best && best >= 70 ? "text-brand-deep" : ""}`}>{best != null ? `${best}%` : "—"}</p>
             <p className="text-[15px] text-muted">{ago(job.createdAt)}</p>
           </li>
         ))}

@@ -3,40 +3,39 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { quickMatch, type QuickMatch } from "@/app/actions";
-import { ScoreTape } from "./ui";
 
 const SAMPLE = `Office Manager, Coastal Living Realty — 2018 to Present
 Run a 60-agent office: agent onboarding, MLS access, Follow Up Boss setup.
 Process commission disbursements with accounting in QuickBooks.
 Licensed real estate salesperson.`;
 
+/** Lives on the black hero: an oxblood panel, white type, one red action. */
 export function QuickMatch() {
   const [state, action, pending] = useActionState<QuickMatch | undefined, FormData>(quickMatch, undefined);
 
   return (
-    <div className="rounded-xl border border-ink/15 bg-surface p-5 shadow-[0_1px_0_rgba(23,33,43,.06),0_18px_40px_-28px_rgba(23,33,43,.45)] md:p-6">
+    <div className="bg-oxblood p-6 text-white md:p-8">
       <form action={action}>
-        <label htmlFor="qm-text" className="text-[17px] font-bold">
+        <p className="meta text-brand">Try it</p>
+        <label htmlFor="qm-text" className="mt-4 block text-[24px] leading-tight">
           See where you fit
         </label>
-        <p className="mt-1 text-[15px] text-muted">
-          Paste a few lines from your resume. Nothing is saved.
-        </p>
+        <p className="mt-2 text-[15px] text-white/65">Paste a few lines from your resume. Nothing is saved.</p>
         <textarea
           id="qm-text"
           name="text"
           rows={6}
           required
           placeholder="Your most recent role, what you did there, and the tools you used"
-          className="field mt-3 resize-y text-[14.5px] leading-relaxed"
+          className="mt-5 w-full resize-y border border-white/20 bg-black/25 px-3.5 py-3 text-[14.5px] leading-relaxed text-white placeholder:text-white/40 focus:border-white focus:outline-none"
         />
-        <div className="mt-3 flex flex-wrap items-center gap-3">
+        <div className="mt-4 flex flex-wrap items-center gap-5">
           <button className="btn-tape" disabled={pending}>
             {pending ? "Matching…" : "Match me"}
           </button>
           <button
             type="button"
-            className="text-sm font-medium text-muted underline decoration-ink/25 underline-offset-4 hover:text-ink"
+            className="link-rule text-[11px] text-white/70"
             onClick={(e) => {
               const ta = (e.currentTarget.form as HTMLFormElement).elements.namedItem("text") as HTMLTextAreaElement;
               ta.value = SAMPLE;
@@ -46,30 +45,38 @@ export function QuickMatch() {
             Use a sample
           </button>
         </div>
-        {state?.error && <p className="mt-3 text-sm font-medium text-tape-deep" role="alert">{state.error}</p>}
+        {state?.error && <p className="mt-4 text-[15px] text-[#ff9aa4]" role="alert">{state.error}</p>}
       </form>
 
       {state?.results && (
-        <div className="mt-6 border-t border-ink/12 pt-4" aria-live="polite">
-          <p className="text-sm text-muted">
+        <div className="mt-7 border-t border-white/15 pt-5" aria-live="polite">
+          <p className="text-[14px] text-white/65">
             {state.skills?.length
               ? `We picked up ${state.skills.length} skills. Your closest roles right now:`
               : "We didn't recognize many skills, so these are rough. Your closest roles:"}
           </p>
-          <ol className="mt-3 space-y-4">
+          <ol className="mt-4 space-y-5">
             {state.results.map((r) => (
-              <li key={r.slug} className="grid grid-cols-[1fr_92px] items-center gap-4">
+              <li key={r.slug} className="grid grid-cols-[1fr_96px] items-center gap-5">
                 <div className="min-w-0">
-                  <Link href={`/jobs/${r.slug}`} className="font-bold hover:underline hover:decoration-tape hover:underline-offset-4">
+                  <Link href={`/jobs/${r.slug}`} className="text-[16px] hover:text-brand">
                     {r.title}
                   </Link>
-                  <p className="truncate text-sm text-muted">{r.company}, {r.location}</p>
+                  <p className="truncate text-[13.5px] text-white/55">{r.company}, {r.location}</p>
                 </div>
-                <ScoreTape score={r.score} compact />
+                <div aria-label={`${r.score}% fit`}>
+                  <p className="text-[22px] tabular-nums">
+                    {r.score}
+                    <span className="text-[13px]">%</span>
+                  </p>
+                  <div className="mt-2 h-px w-full bg-white/15">
+                    <div className="fill-in h-full bg-brand" style={{ width: `${r.score}%` }} />
+                  </div>
+                </div>
               </li>
             ))}
           </ol>
-          <Link href="/signup" className="btn-ink mt-5 w-full">
+          <Link href="/signup" className="btn-tape mt-7 w-full">
             Create your profile
           </Link>
         </div>

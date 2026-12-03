@@ -3,38 +3,41 @@ import type { ReactNode } from "react";
 import type { Company } from "@/lib/db/schema";
 import { SEGMENT_LABEL } from "@/lib/format";
 
-export function Wordmark({ className = "" }: { className?: string }) {
+/**
+ * The MAVERIX primary wordmark (from the official 2026 logo suite), inlined so
+ * the letters follow currentColor and the R's leg stays MAVERIX red.
+ */
+export function Wordmark({ className = "", height = 16 }: { className?: string; height?: number }) {
   return (
-    <span className={`inline-flex items-baseline gap-2 ${className}`}>
-      <span className="wide text-[22px] font-black tracking-[-0.04em]">MAVERIX</span>
-      <span className="text-[15px] font-medium text-muted">Jobs</span>
+    <span className={`inline-flex items-center gap-3 ${className}`}>
+      <svg viewBox="0 0 864 99.62" height={height} width={(height * 864) / 99.62} role="img" aria-label="MAVERIX">
+        <g fill="currentColor">
+          <polygon points="388.44 0 384.5 0 342.2 85.5 299.89 0 284.88 0 334.06 99.38 335.32 99.38 339.26 99.38 349.07 99.38 344.16 89.48 388.44 0" />
+          <polygon points="262.86 99.38 213.68 0 212.41 0 208.47 0 198.67 0 203.57 9.91 159.29 99.38 163.23 99.38 205.54 13.89 247.85 99.38 262.86 99.38" />
+          <rect x="709.38" y=".24" width="15.01" height="99.38" />
+          <polygon points="864 99.62 824.67 45.71 857.84 .24 853.53 .24 822.52 42.75 791.5 .24 774.87 .24 814.2 54.15 781.03 99.62 785.35 99.62 816.36 57.11 847.37 99.62 864 99.62" />
+          <path d="M579.69,0l2.66,3.72h28.47c11.13,0,20.89,6.05,24.23,15.78.77,2.45,1.2,5.05,1.22,7.75-.02,2.7-.45,5.3-1.22,7.75-2.84,8.29-10.36,13.89-19.4,15.37l2.95,4.13h1.25l4.78-.02c14.51-.49,26.17-12.44,26.17-27.06,0-.06,0-.11,0-.17,0-.06,0-.11,0-.17,0-14.63-11.66-26.58-26.17-27.06l-4.78-.02h-40.14Z" />
+          <polygon points="599.62 50.78 567.87 50.78 567.69 99.56 582.41 99.56 582.59 54.51 602.28 54.51 599.62 50.78" />
+          <polygon points="512.98 3.92 512.98 .12 434.56 .12 434.56 .12 434.56 99.5 434.56 99.5 512.98 99.5 512.98 95.71 449.04 95.71 449.04 51.71 498.48 51.71 498.48 47.91 449.04 47.91 449.04 3.92 512.98 3.92" />
+          <polygon points="105.19 0 101.25 0 98.69 0 98.69 5.16 58.13 87.14 15.01 0 0 0 2.77 5.61 2.77 99.38 6.57 99.38 6.57 13.28 49.18 99.38 52.07 99.38 56.01 99.38 64.19 99.38 60.1 91.12 98.69 13.12 98.69 99.38 113.17 99.38 113.17 0 105.19 0" />
+        </g>
+        <polygon fill="#b72537" points="650.78 99.62 634.47 99.62 563.38 0 579.69 0 650.78 99.62" />
+      </svg>
+      <span className="meta border-l border-current/30 pl-3 leading-none opacity-70">Careers</span>
     </span>
   );
 }
 
-const SEG_COLOR: Record<string, string> = {
-  brokerage: "bg-seg-brokerage",
-  executive: "bg-seg-executive",
-  proptech: "bg-seg-proptech",
-};
-
-/** Segment marker: square, diamond or circle, so it reads without relying on color. */
-export function SegmentMark({ segment, size = 10 }: { segment: string; size?: number }) {
-  const shape =
-    segment === "executive" ? "rotate-45 scale-[0.82]" : segment === "proptech" ? "rounded-full" : "";
-  return (
-    <span
-      aria-hidden
-      className={`inline-block shrink-0 ${SEG_COLOR[segment] ?? "bg-ink"} ${shape}`}
-      style={{ width: size, height: size }}
-    />
-  );
+/** Segment marker: square, diamond or circle, so segments differ by shape, not color. */
+export function SegmentMark({ segment, size = 8 }: { segment: string; size?: number }) {
+  const shape = segment === "executive" ? "rotate-45 scale-[0.8]" : segment === "proptech" ? "rounded-full" : "";
+  return <span aria-hidden className={`inline-block shrink-0 bg-current ${shape}`} style={{ width: size, height: size }} />;
 }
 
 export function SegmentTag({ segment }: { segment: string }) {
   return (
-    <span className="inline-flex items-center gap-2 text-sm font-medium text-ink">
-      <SegmentMark segment={segment} />
+    <span className="meta inline-flex items-center gap-2.5 text-brand">
+      <SegmentMark segment={segment} size={7} />
       {SEGMENT_LABEL[segment]}
     </span>
   );
@@ -51,41 +54,30 @@ export function CompanyMark({ company, size = 44 }: { company: Pick<Company, "na
   return (
     <span
       aria-hidden
-      className="wide inline-flex shrink-0 items-center justify-center rounded-[6px] border border-ink/15 bg-surface font-extrabold text-ink"
-      style={{ width: size, height: size, fontSize: size * 0.34 }}
+      className="inline-flex shrink-0 items-center justify-center border border-ink/15 bg-surface tracking-[0.12em] text-ink"
+      style={{ width: size, height: size, fontSize: size * 0.3 }}
     >
       {initials}
     </span>
   );
 }
 
-/**
- * Match score as a length of flagging tape. The number is the headline; the
- * tape gives the eye something to compare down a list.
- */
+/** Fit score: the number, and a thin red rule for comparing down a list. */
 export function ScoreTape({ score, compact = false }: { score: number; compact?: boolean }) {
   const strong = score >= 70;
   return (
-    <div className={compact ? "w-[92px]" : "w-full"} aria-label={`${score}% match`}>
+    <div className={compact ? "w-[96px]" : "w-full"} aria-label={`${score}% fit`}>
       <div className="flex items-baseline justify-between">
         <span
-          className={`wide font-extrabold tabular-nums tracking-[-0.03em] ${compact ? "text-[22px]" : "text-[44px] leading-none"} ${strong ? "text-tape" : "text-ink"}`}
+          className={`tabular-nums tracking-[-0.02em] ${compact ? "text-[22px]" : "text-[56px] leading-none"} ${strong ? "text-brand" : "text-ink"}`}
         >
           {score}
-          <span className={compact ? "text-[13px]" : "text-[20px]"}>%</span>
+          <span className={compact ? "text-[13px]" : "text-[22px]"}>%</span>
         </span>
-        {!compact && <span className="text-sm text-muted">match</span>}
+        {!compact && <span className="meta text-muted">Fit</span>}
       </div>
-      <div className={`mt-1.5 w-full overflow-hidden bg-ink/10 ${compact ? "h-[5px]" : "h-[9px]"}`}>
-        <div
-          className={`tape-fill h-full ${strong ? "bg-tape" : "bg-ink/55"}`}
-          style={{
-            width: `${score}%`,
-            backgroundImage: strong
-              ? "repeating-linear-gradient(-55deg, transparent 0 6px, rgba(255,255,255,.22) 6px 9px)"
-              : undefined,
-          }}
-        />
+      <div className={`mt-2 w-full bg-ink/12 ${compact ? "h-px" : "h-[2px]"}`}>
+        <div className={`fill-in h-full ${strong ? "bg-brand" : "bg-ink/60"}`} style={{ width: `${score}%` }} />
       </div>
     </div>
   );
@@ -130,26 +122,30 @@ export function Description({ text }: { text: string }) {
 
 export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-ink/25 px-6 py-12 text-center">
-      <p className="text-lg font-bold">{title}</p>
+    <div className="border border-line bg-surface px-6 py-12 text-center">
+      <p className="text-[20px]">{title}</p>
       {children && <div className="mx-auto mt-2 max-w-md text-muted">{children}</div>}
-      {action && <div className="mt-5">{action}</div>}
+      {action && <div className="mt-6">{action}</div>}
     </div>
   );
 }
 
-export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
+/** Black title band that continues the header, used at the top of app pages. */
+export function PageBand({ label, title, children }: { label?: string; title: string; children?: ReactNode }) {
   return (
-    <div className="border-b border-ink/15 pb-8">
-      <h1 className="display text-[clamp(2.2rem,5vw,3.6rem)]">{title}</h1>
-      {children && <div className="mt-4 max-w-2xl text-lg text-muted">{children}</div>}
+    <div className="bg-ink text-white">
+      <div className="mx-auto max-w-[1240px] px-5 pt-14 pb-14 md:px-8">
+        {label && <p className="meta mb-5 text-brand">{label}</p>}
+        <h1 className="display text-[clamp(2.4rem,5vw,4rem)]">{title}</h1>
+        {children && <div className="mt-5 max-w-2xl text-[18px] leading-relaxed text-white/70">{children}</div>}
+      </div>
     </div>
   );
 }
 
 export function TextLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="font-semibold underline decoration-ink/30 underline-offset-4 hover:decoration-tape">
+    <Link href={href} className="link-rule">
       {children}
     </Link>
   );

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { JobForm } from "@/components/employer-forms";
+import { PageBand } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { employerCompany } from "@/lib/queries";
 
@@ -12,13 +12,15 @@ export default async function NewJobPage() {
   const company = await employerCompany(user.id);
   if (!company) redirect("/employer");
   return (
-    <div className="mx-auto max-w-3xl px-5 pt-10">
-      <Link href="/employer" className="text-[15px] text-muted hover:text-ink">Your roles</Link>
-      <h1 className="display mt-4 text-[clamp(2.2rem,5vw,3.2rem)]">Post a job</h1>
-      <p className="mt-3 text-lg text-muted">For {company.name}. It goes live as soon as you post it.</p>
-      <div className="mt-10">
-        <JobForm job={null} />
+    <>
+      <PageBand label={company.name} title="Post a job">
+        It goes live as soon as you post it.
+      </PageBand>
+      <div className="mx-auto max-w-[1240px] px-5 pt-12 md:px-8">
+        <div className="max-w-3xl">
+          <JobForm job={null} />
+        </div>
       </div>
-    </div>
+    </>
   );
 }

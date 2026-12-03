@@ -52,37 +52,41 @@ export default async function EmployerJobPage({
   const appByUser = new Map(apps.map((a) => [a.profile.userId, a.app]));
 
   return (
-    <div className="mx-auto max-w-[1240px] px-5 pt-10 md:px-8">
-      <Link href="/employer" className="text-[15px] text-muted hover:text-ink">Your roles</Link>
+    <>
+    <header className="bg-ink text-white">
+      <div className="mx-auto max-w-[1240px] px-5 pt-10 pb-14 md:px-8">
+        <Link href="/employer" className="link-rule text-[11px] text-white/60">Your roles</Link>
+        <div className="mt-10 flex flex-wrap items-end justify-between gap-8">
+          <div>
+            <SegmentTag segment={job.segment} />
+            <h1 className="display mt-5 text-[clamp(2.4rem,5vw,4rem)]">{job.title}</h1>
+            <p className="mt-4 text-[17px] text-white/65">
+              {job.location}, {WORKPLACE_LABEL[job.workplace].toLowerCase()}. {SENIORITY_LABEL[job.seniority]}.{" "}
+              {salary(job.salaryMin, job.salaryMax) ?? "Pay not listed"}. Posted {ago(job.createdAt).toLowerCase()}.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/jobs/${job.slug}`} className="btn-line text-white">View posting</Link>
+            <Link href={`/employer/jobs/${job.id}/edit`} className="btn-line text-white">Edit job</Link>
+            <form action={setJobStatus}>
+              <input type="hidden" name="id" value={job.id} />
+              <input type="hidden" name="status" value={job.status === "open" ? "closed" : "open"} />
+              <button className="btn-tape">{job.status === "open" ? "Close role" : "Reopen role"}</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </header>
 
+    <div className="mx-auto max-w-[1240px] px-5 md:px-8">
       {posted && (
-        <p role="status" className="mt-5 rounded-lg bg-seg-brokerage px-4 py-3 font-semibold text-white">
+        <p role="status" className="mt-10 border-l-2 border-brand bg-surface px-5 py-4">
           Your role is live. We matched {job.skills.length} skills from the description; adjust them under Edit job if any are off.
         </p>
       )}
 
-      <header className="mt-6 flex flex-wrap items-end justify-between gap-6 border-b border-ink/15 pb-8">
-        <div>
-          <SegmentTag segment={job.segment} />
-          <h1 className="display mt-3 text-[clamp(2.2rem,4.6vw,3.6rem)]">{job.title}</h1>
-          <p className="mt-3 text-[16px] text-muted">
-            {job.location}, {WORKPLACE_LABEL[job.workplace].toLowerCase()}. {SENIORITY_LABEL[job.seniority]}.{" "}
-            {salary(job.salaryMin, job.salaryMax) ?? "Pay not listed"}. Posted {ago(job.createdAt).toLowerCase()}.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href={`/jobs/${job.slug}`} className="btn-line">View posting</Link>
-          <Link href={`/employer/jobs/${job.id}/edit`} className="btn-line">Edit job</Link>
-          <form action={setJobStatus}>
-            <input type="hidden" name="id" value={job.id} />
-            <input type="hidden" name="status" value={job.status === "open" ? "closed" : "open"} />
-            <button className="btn-ink">{job.status === "open" ? "Close role" : "Reopen role"}</button>
-          </form>
-        </div>
-      </header>
-
-      <section className="mt-10">
-        <h2 className="text-2xl font-extrabold wide tracking-tight">
+      <section className="mt-14">
+        <h2 className="display text-[32px]">
           Applicants <span className="text-muted">{rankedApplicants.length}</span>
         </h2>
         <p className="mt-1 text-muted">Best fit first. Scores update when a candidate updates their resume.</p>
@@ -111,7 +115,7 @@ export default async function EmployerJobPage({
       </section>
 
       <section className="mt-16">
-        <h2 className="text-2xl font-extrabold wide tracking-tight">Strong matches who haven&rsquo;t applied</h2>
+        <h2 className="display text-[32px]">Strong matches who haven&rsquo;t applied</h2>
         <p className="mt-1 max-w-2xl text-muted">
           Candidates who chose to be visible to employers and score 55% or higher for this role. Reach out by email.
         </p>
@@ -139,6 +143,7 @@ export default async function EmployerJobPage({
         )}
       </section>
     </div>
+    </>
   );
 }
 
@@ -158,7 +163,7 @@ function CandidateRow({
   return (
     <li className="grid gap-x-8 gap-y-4 border-b border-ink/12 py-6 md:grid-cols-[minmax(0,1fr)_150px_190px]">
       <div className="min-w-0">
-        <p className="text-[17px] font-bold">{name}</p>
+        <p className="text-[17px]">{name}</p>
         <p className="text-[15px] text-ink/80">{profile.headline || "No headline"}</p>
         <p className="mt-1 text-sm text-muted">
           {[profile.location, profile.seniority && SENIORITY_LABEL[profile.seniority], profile.yearsExperience != null && `${profile.yearsExperience} years`]
@@ -167,14 +172,14 @@ function CandidateRow({
         </p>
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {match.matched.map((s) => (
-            <li key={s} className="rounded-full border border-tape bg-tape/10 px-2.5 py-0.5 text-[13.5px] font-semibold text-tape-deep">{s}</li>
+            <li key={s} className=" border border-brand bg-brand-soft px-2.5 py-0.5 text-[13.5px] font-medium text-brand-deep">{s}</li>
           ))}
           {match.missing.slice(0, 4).map((s) => (
-            <li key={s} className="rounded-full border border-dashed border-ink/30 px-2.5 py-0.5 text-[13.5px] text-muted">{s}</li>
+            <li key={s} className=" border border-dashed border-ink/30 px-2.5 py-0.5 text-[13.5px] text-muted">{s}</li>
           ))}
         </ul>
         {profile.resumeFileName && (
-          <a href={`/api/resume/${profile.userId}?job=${jobId}`} className="mt-3 inline-block text-[15px] font-semibold underline decoration-ink/30 underline-offset-4 hover:decoration-tape">
+          <a href={`/api/resume/${profile.userId}?job=${jobId}`} className="mt-3 inline-block text-[15px] font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-brand">
             Resume
           </a>
         )}

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JobLedgerHead, JobRow } from "@/components/job-row";
 import { ProfileForm, ResumeUpload } from "@/components/profile-form";
-import { Empty } from "@/components/ui";
+import { Empty, PageBand } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { SENIORITY_LABEL, ago } from "@/lib/format";
@@ -45,15 +45,14 @@ export default async function MePage() {
     : [];
 
   return (
-    <div className="mx-auto max-w-[1240px] px-5 pt-12 md:px-8">
-      <h1 className="display text-[clamp(2.4rem,5vw,3.8rem)]">{hasResume ? "Your matches" : `Welcome, ${user.name.split(" ")[0]}`}</h1>
-      {!hasResume && (
-        <p className="mt-4 max-w-xl text-lg text-muted">
-          Finish your profile by adding your resume. We&rsquo;ll score it against every open role, with the reasons for each score.
-        </p>
-      )}
-
-      <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-14">
+    <>
+      <PageBand label={user.name} title={hasResume ? "Your matches" : `Welcome, ${user.name.split(" ")[0]}`}>
+        {hasResume
+          ? "Every open role, scored against your resume. The best fits are at the top."
+          : "Finish your profile by adding your resume. We\u2019ll score it against every open role, with the reasons for each score."}
+      </PageBand>
+    <div className="mx-auto max-w-[1240px] px-5 md:px-8">
+      <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-14">
         <section aria-label="Matches">
           {hasResume ? (
             <>
@@ -63,7 +62,7 @@ export default async function MePage() {
                   <JobRow key={j.id} job={j} score={s} />
                 ))}
               </ul>
-              <Link href="/jobs" className="mt-6 inline-block font-semibold underline decoration-ink/30 underline-offset-4 hover:decoration-tape">
+              <Link href="/jobs" className="mt-6 inline-block font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-brand">
                 See all {jobs.length} roles ranked by fit
               </Link>
             </>
@@ -73,7 +72,7 @@ export default async function MePage() {
             </div>
           )}
 
-          <h2 className="mt-20 border-b border-ink pb-3 text-2xl font-extrabold wide tracking-tight">Profile</h2>
+          <h2 className="display mt-20 border-b border-ink pb-4 text-[32px]">Profile</h2>
           <div className="mt-6 max-w-2xl">
             <ProfileForm
               p={{
@@ -91,23 +90,23 @@ export default async function MePage() {
 
         <aside className="space-y-10">
           {hasResume && (
-            <section className="rounded-xl border border-ink/15 bg-surface p-6">
-              <h2 className="text-lg font-bold">What we read from your resume</h2>
+            <section className=" border border-ink/15 bg-surface p-6">
+              <h2 className="text-lg">What we read from your resume</h2>
               <p className="mt-1 truncate text-sm text-muted">{profile!.resumeFileName}</p>
               <dl className="mt-5 grid grid-cols-2 gap-4">
                 <div>
                   <dt className="text-sm text-muted">Level</dt>
-                  <dd className="font-semibold">{profile!.seniority ? SENIORITY_LABEL[profile!.seniority] : "Unclear"}</dd>
+                  <dd className="font-medium">{profile!.seniority ? SENIORITY_LABEL[profile!.seniority] : "Unclear"}</dd>
                 </div>
                 <div>
                   <dt className="text-sm text-muted">Experience</dt>
-                  <dd className="font-semibold">{profile!.yearsExperience != null ? `${profile!.yearsExperience} years` : "Unclear"}</dd>
+                  <dd className="font-medium">{profile!.yearsExperience != null ? `${profile!.yearsExperience} years` : "Unclear"}</dd>
                 </div>
               </dl>
               <p className="mt-5 text-sm text-muted">{profile!.skills.length} skills</p>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {profile!.skills.map((s) => (
-                  <li key={s} className="rounded-full border border-ink/20 px-2.5 py-0.5 text-[14px]">{s}</li>
+                  <li key={s} className=" border border-ink/20 px-2.5 py-0.5 text-[14px]">{s}</li>
                 ))}
               </ul>
               {profile!.skills.length < 5 && (
@@ -123,17 +122,17 @@ export default async function MePage() {
           )}
 
           <section>
-            <h2 className="border-b border-ink pb-3 text-lg font-bold">Applications</h2>
+            <h2 className="border-b border-ink pb-3 text-lg">Applications</h2>
             {apps.length ? (
               <ul>
                 {apps.map(({ app, job, company }) => (
                   <li key={app.id} className="border-b border-ink/12 py-4">
-                    <Link href={`/jobs/${job.slug}`} className="font-bold hover:underline hover:decoration-tape hover:underline-offset-4">
+                    <Link href={`/jobs/${job.slug}`} className=" hover:underline hover:decoration-brand hover:underline-offset-4">
                       {job.title}
                     </Link>
                     <p className="text-[15px] text-muted">{company.name}</p>
                     <p className="mt-1 flex justify-between text-sm">
-                      <span className={app.status === "interview" || app.status === "offer" ? "font-semibold text-tape-deep" : ""}>
+                      <span className={app.status === "interview" || app.status === "offer" ? "font-medium text-brand-deep" : ""}>
                         {STATUS_LABEL[app.status]}
                       </span>
                       <span className="text-muted">{ago(app.createdAt)}</span>
@@ -150,5 +149,6 @@ export default async function MePage() {
         </aside>
       </div>
     </div>
+    </>
   );
 }

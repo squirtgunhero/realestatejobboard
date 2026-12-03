@@ -25,9 +25,9 @@ export function ResumeUpload({ hasResume }: { hasResume: boolean }) {
           <PreserveFields />
           <label
             htmlFor="resume"
-            className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-ink/25 bg-paper/60 px-5 py-8 text-center hover:border-ink has-focus-visible:outline-2 has-focus-visible:outline-tape"
+            className="flex cursor-pointer flex-col items-center justify-center border-2 border-dashed border-ink/25 bg-paper/60 px-5 py-8 text-center hover:border-ink has-focus-visible:outline-2 has-focus-visible:outline-brand"
           >
-            <span className="font-bold">{name ?? (hasResume ? "Replace your resume" : "Choose your resume")}</span>
+            <span className="">{name ?? (hasResume ? "Replace your resume" : "Choose your resume")}</span>
             <span className="mt-1 text-sm text-muted">PDF, Word (.docx) or text, up to 5 MB</span>
             <input
               id="resume"
@@ -85,7 +85,7 @@ export function ProfileForm({ p }: { p: P }) {
             <legend className="label">Roles you want</legend>
             <div className="flex flex-wrap gap-2">
               {(["brokerage", "executive", "proptech"] as const).map((s) => (
-                <label key={s} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-ink/20 bg-surface px-4 py-2 has-checked:border-ink has-focus-visible:outline-2 has-focus-visible:outline-tape">
+                <label key={s} className="inline-flex cursor-pointer items-center gap-2 border border-ink/20 bg-surface px-4 py-2 has-checked:border-ink has-focus-visible:outline-2 has-focus-visible:outline-brand">
                   <input type="checkbox" name="segments" value={s} defaultChecked={p.segments.includes(s)} className="accent-ink" />
                   <SegmentMark segment={s} size={9} />
                   <span className="text-[15px] font-medium">{SEGMENT_LABEL[s]}</span>
@@ -98,13 +98,13 @@ export function ProfileForm({ p }: { p: P }) {
             <label className="flex items-start gap-3">
               <input type="checkbox" name="openToRemote" defaultChecked={p.openToRemote} className="mt-1 size-4 accent-ink" />
               <span>
-                <span className="font-semibold">Open to remote roles</span>
+                <span className="font-medium">Open to remote roles</span>
               </span>
             </label>
             <label className="flex items-start gap-3">
               <input type="checkbox" name="visibleToEmployers" defaultChecked={p.visibleToEmployers} className="mt-1 size-4 accent-ink" />
               <span>
-                <span className="font-semibold">Let employers find me</span>
+                <span className="font-medium">Let employers find me</span>
                 <span className="block text-[15px] text-muted">
                   Hiring teams with a role that fits you can see your headline, skills and resume, even if you haven&rsquo;t applied.
                 </span>
