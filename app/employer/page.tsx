@@ -40,8 +40,7 @@ export default async function EmployerPage() {
     })
     .from(schema.jobs)
     .where(eq(schema.jobs.companyId, company.id))
-    .orderBy(desc(schema.jobs.createdAt))
-    .all();
+    .orderBy(desc(schema.jobs.createdAt));
 
   const open = rows.filter((r) => r.job.status === "open");
   const closed = rows.filter((r) => r.job.status === "closed");

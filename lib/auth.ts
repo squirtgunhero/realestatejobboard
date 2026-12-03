@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { db, schema } from "./db";
 import type { User } from "./db/schema";
+import { first } from "@/lib/db/first";
 
 export { burnPasswordCheck, hashPassword, passwordProblem, verifyPassword } from "./password";
 
@@ -47,7 +48,7 @@ export const currentUser = cache(async (): Promise<User | null> => {
     .from(schema.sessions)
     .innerJoin(schema.users, eq(schema.users.id, schema.sessions.userId))
     .where(eq(schema.sessions.id, sha256(token)))
-    .get();
+    .limit(1).then(first);
   if (!row || row.expiresAt.getTime() < Date.now()) return null;
   return row.user;
 });

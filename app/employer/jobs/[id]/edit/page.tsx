@@ -6,6 +6,7 @@ import { PageBand } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { employerCompany } from "@/lib/queries";
+import { first } from "@/lib/db/first";
 
 export const metadata: Metadata = { title: "Edit job" };
 
@@ -14,7 +15,7 @@ export default async function EditJobPage({ params }: { params: Promise<{ id: st
   const user = await requireUser("employer", `/employer/jobs/${id}/edit`);
   const company = await employerCompany(user.id);
   if (!company) notFound();
-  const job = await db.select().from(schema.jobs).where(and(eq(schema.jobs.id, id), eq(schema.jobs.companyId, company.id))).get();
+  const job = await db.select().from(schema.jobs).where(and(eq(schema.jobs.id, id), eq(schema.jobs.companyId, company.id))).limit(1).then(first);
   if (!job) notFound();
   return (
     <>

@@ -8,6 +8,7 @@ import { db, schema } from "@/lib/db";
 import { SEGMENT_LABEL, SENIORITY_LABEL, ago } from "@/lib/format";
 import { LINK_SETS } from "@/lib/links";
 import { mayViewCandidate } from "@/lib/queries";
+import { first } from "@/lib/db/first";
 
 export const metadata: Metadata = { title: "Candidate", robots: { index: false } };
 
@@ -30,7 +31,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
     .from(schema.users)
     .innerJoin(schema.profiles, eq(schema.profiles.userId, schema.users.id))
     .where(and(eq(schema.users.id, id), eq(schema.users.role, "candidate")))
-    .get();
+    .limit(1).then(first);
   if (!row) notFound();
   const { user, profile } = row;
   const self = viewer.id === id;
@@ -44,7 +45,6 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
           .innerJoin(schema.companies, eq(schema.companies.id, schema.jobs.companyId))
           .where(and(eq(schema.applications.userId, id), eq(schema.companies.ownerId, viewer.id)))
           .orderBy(desc(schema.applications.createdAt))
-          .all()
       : [];
 
   const facts = [

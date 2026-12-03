@@ -8,11 +8,12 @@ import { currentUser, requireUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { KIND_LABEL } from "@/lib/format";
 import { hiringContact, listJobs } from "@/lib/queries";
+import { first } from "@/lib/db/first";
 
 type Props = { params: Promise<{ slug: string }> };
 
 async function load(slug: string) {
-  return db.select().from(schema.companies).where(eq(schema.companies.slug, slug)).get();
+  return db.select().from(schema.companies).where(eq(schema.companies.slug, slug)).limit(1).then(first);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

@@ -18,6 +18,7 @@ import { employerCompany, getProfile, listJobs, rankCandidatesForJob, toJobSigna
 import { ImageError, imageKey, readImage } from "@/lib/images";
 import { readLinks } from "@/lib/links";
 import { ResumeError, resumeToText } from "@/lib/resume";
+import { first } from "@/lib/db/first";
 
 export type FormState = { error?: string; ok?: string; fields?: Record<string, string> } | undefined;
 
@@ -45,7 +46,7 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
   if (weak) return { error: weak, fields: fields(fd) };
   const limited = signUpAllowed(clientIp(await headers()));
   if (limited) return { error: limited, fields: fields(fd) };
-  const exists = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email)).get();
+  const exists = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email)).limit(1).then(first);
   if (exists) return { error: "There's already an account with that email. Sign in instead.", fields: fields(fd) };
 
   const id = newId();
@@ -60,7 +61,7 @@ export async function signIn(_: FormState, fd: FormData): Promise<FormState> {
   const password = String(fd.get("password") ?? "");
   const limited = signInAllowed(clientIp(await headers()), email);
   if (limited) return { error: limited, fields: fields(fd) };
-  const user = await db.select().from(schema.users).where(eq(schema.users.email, email)).get();
+  const user = await db.select().from(schema.users).where(eq(schema.users.email, email)).limit(1).then(first);
   // Unknown emails get the same password check, so the reply time doesn't reveal which accounts exist.
   const ok = user ? await verifyPassword(password, user.passwordHash) : await burnPasswordCheck(password);
   if (!user || !ok) {
@@ -176,7 +177,7 @@ export async function applyToJob(_: FormState, fd: FormData): Promise<FormState>
   const user = await requireUser("candidate", `/jobs/${slug}`);
   const profile = await getProfile(user.id);
   if (!profile?.resumeText) return { error: "Add your resume first so the employer can see it." };
-  const job = await db.select().from(schema.jobs).where(eq(schema.jobs.id, jobId)).get();
+  const job = await db.select().from(schema.jobs).where(eq(schema.jobs.id, jobId)).limit(1).then(first);
   if (!job || job.status !== "open") return { error: "This role is no longer taking applications." };
 
   const [{ match }] = await rankCandidatesForJob(job, [profile]);
@@ -200,11 +201,11 @@ export async function toggleSavedJob(jobId: string, slug: string): Promise<{ sav
   if (typeof jobId !== "string" || typeof slug !== "string") throw new Error("Bad request");
   slug = slug.replace(/[^a-z0-9-]/gi, "").slice(0, 120);
   const user = await currentUser();
-  const job = await db.select({ id: schema.jobs.id }).from(schema.jobs).where(eq(schema.jobs.id, jobId)).get();
+  const job = await db.select({ id: schema.jobs.id }).from(schema.jobs).where(eq(schema.jobs.id, jobId)).limit(1).then(first);
   if (!job) throw new Error("Bad request");
   if (!user) return { signIn: `/signin?next=${encodeURIComponent(`/jobs/${slug}`)}` };
   const where = and(eq(schema.savedJobs.userId, user.id), eq(schema.savedJobs.jobId, jobId));
-  const existing = await db.select().from(schema.savedJobs).where(where).get();
+  const existing = await db.select().from(schema.savedJobs).where(where).limit(1).then(first);
   if (existing) await db.delete(schema.savedJobs).where(where);
   else await db.insert(schema.savedJobs).values({ userId: user.id, jobId }).onConflictDoNothing();
   revalidatePath("/me");
@@ -238,7 +239,7 @@ export async function saveCompany(_: FormState, fd: FormData): Promise<FormState
     revalidatePath(`/companies/${existing.slug}`);
   } else {
     let slug = slugify(parsed.data.name);
-    const taken = await db.select().from(schema.companies).where(eq(schema.companies.slug, slug)).get();
+    const taken = await db.select().from(schema.companies).where(eq(schema.companies.slug, slug)).limit(1).then(first);
     if (taken) slug = `${slug}-${shortId()}`;
     await db.insert(schema.companies).values({ id: newId(), slug, ownerId: user.id, ...data });
   }
@@ -341,7 +342,7 @@ export async function saveJob(_: FormState, fd: FormData): Promise<FormState> {
 
   const id = String(fd.get("id") ?? "").slice(0, 64);
   if (id) {
-    const job = await db.select().from(schema.jobs).where(and(eq(schema.jobs.id, id), eq(schema.jobs.companyId, company.id))).get();
+    const job = await db.select().from(schema.jobs).where(and(eq(schema.jobs.id, id), eq(schema.jobs.companyId, company.id))).limit(1).then(first);
     if (!job) return { error: "That job doesn't belong to your company." };
     await db.update(schema.jobs).set(values).where(eq(schema.jobs.id, id));
     revalidatePath(`/jobs/${job.slug}`);
@@ -379,7 +380,7 @@ export async function setApplicationStatus(fd: FormData) {
     .from(schema.applications)
     .innerJoin(schema.jobs, eq(schema.jobs.id, schema.applications.jobId))
     .where(eq(schema.applications.id, id))
-    .get();
+    .limit(1).then(first);
   if (!app || app.job.companyId !== company.id) return;
   await db
     .update(schema.applications)

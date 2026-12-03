@@ -1,12 +1,16 @@
 import "server-only";
-import { and, desc, eq, inArray, like, or, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { currentUser } from "./auth";
 import { db, schema } from "./db";
 import type { Company, Job, Links, Profile, Segment } from "./db/schema";
 import { maskJob, type ShownCompany } from "./privacy";
 import { rankJobs, type CandidateSignal, type JobSignal, type MatchResult } from "./match";
+import { first } from "@/lib/db/first";
 
 export type JobWithCompany = Job & { company: ShownCompany };
+
+/** Searched words are matched literally: % and _ aren't wildcards. */
+const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 export interface JobFilters {
   q?: string;
@@ -28,17 +32,17 @@ export async function listJobs(f: JobFilters = {}, limit = 200): Promise<JobWith
   if (f.workplace && ["onsite", "hybrid", "remote"].includes(f.workplace))
     where.push(eq(schema.jobs.workplace, f.workplace as Job["workplace"]));
   if (f.seniority) where.push(eq(schema.jobs.seniority, f.seniority as Job["seniority"]));
-  if (f.location) where.push(like(schema.jobs.location, `%${f.location}%`));
+  if (f.location) where.push(ilike(schema.jobs.location, `%${escapeLike(f.location)}%`));
   if (f.q) {
     for (const word of f.q.trim().split(/\s+/).slice(0, 6)) {
-      const w = `%${word}%`;
+      const w = `%${escapeLike(word)}%`;
       where.push(
         or(
-          like(schema.jobs.title, w),
-          like(schema.jobs.summary, w),
-          like(schema.jobs.department, w),
-          signedIn ? like(schema.companies.name, w) : undefined,
-          like(schema.jobs.skills, w),
+          ilike(schema.jobs.title, w),
+          ilike(schema.jobs.summary, w),
+          ilike(schema.jobs.department, w),
+          signedIn ? ilike(schema.companies.name, w) : undefined,
+          sql`${schema.jobs.skills}::text ilike ${w}`,
         )!,
       );
     }
@@ -49,8 +53,7 @@ export async function listJobs(f: JobFilters = {}, limit = 200): Promise<JobWith
     .innerJoin(schema.companies, eq(schema.companies.id, schema.jobs.companyId))
     .where(and(...where))
     .orderBy(desc(schema.jobs.createdAt))
-    .limit(limit)
-    .all();
+    .limit(limit);
   const jobs = rows.map((r) => ({ ...r.job, company: r.company }));
   if (signedIn) return jobs;
   const masked = jobs.map(maskJob);
@@ -70,7 +73,7 @@ export async function getJob(slug: string): Promise<JobWithCompany | null> {
     .from(schema.jobs)
     .innerJoin(schema.companies, eq(schema.companies.id, schema.jobs.companyId))
     .where(eq(schema.jobs.slug, slug))
-    .get();
+    .limit(1).then(first);
   if (!row) return null;
   const job = { ...row.job, company: row.company };
   return (await currentUser()) ? job : maskJob(job);
@@ -78,16 +81,15 @@ export async function getJob(slug: string): Promise<JobWithCompany | null> {
 
 export async function segmentCounts(): Promise<Record<string, number>> {
   const rows = await db
-    .select({ segment: schema.jobs.segment, n: sql<number>`count(*)` })
+    .select({ segment: schema.jobs.segment, n: sql<number>`count(*)::int` })
     .from(schema.jobs)
     .where(eq(schema.jobs.status, "open"))
-    .groupBy(schema.jobs.segment)
-    .all();
+    .groupBy(schema.jobs.segment);
   return Object.fromEntries(rows.map((r) => [r.segment, r.n]));
 }
 
 export async function getProfile(userId: string): Promise<Profile | null> {
-  return (await db.select().from(schema.profiles).where(eq(schema.profiles.userId, userId)).get()) ?? null;
+  return (await db.select().from(schema.profiles).where(eq(schema.profiles.userId, userId)).limit(1).then(first)) ?? null;
 }
 
 export function toJobSignal(j: Job): JobSignal {
@@ -118,13 +120,13 @@ export function toCandidateSignal(p: Profile): CandidateSignal {
 
 /** Every open job scored for this candidate. Corpus = all open jobs, so term rarity is stable. */
 export async function matchesFor(profile: Profile): Promise<Map<string, MatchResult>> {
-  const open = await db.select().from(schema.jobs).where(eq(schema.jobs.status, "open")).all();
+  const open = await db.select().from(schema.jobs).where(eq(schema.jobs.status, "open"));
   return rankJobs(toCandidateSignal(profile), open.map(toJobSignal));
 }
 
 /** Rank a set of candidates for one job. */
 export async function rankCandidatesForJob(job: Job, profiles: Profile[]) {
-  const open = await db.select().from(schema.jobs).where(eq(schema.jobs.status, "open")).all();
+  const open = await db.select().from(schema.jobs).where(eq(schema.jobs.status, "open"));
   const corpus = open.some((j) => j.id === job.id) ? open : [...open, job];
   const signals = corpus.map(toJobSignal);
   return profiles
@@ -133,7 +135,7 @@ export async function rankCandidatesForJob(job: Job, profiles: Profile[]) {
 }
 
 export async function employerCompany(userId: string): Promise<Company | null> {
-  return (await db.select().from(schema.companies).where(eq(schema.companies.ownerId, userId)).get()) ?? null;
+  return (await db.select().from(schema.companies).where(eq(schema.companies.ownerId, userId)).limit(1).then(first)) ?? null;
 }
 
 export async function usersByIds(ids: string[]) {
@@ -148,8 +150,7 @@ export async function usersByIds(ids: string[]) {
       photoVersion: schema.users.photoVersion,
     })
     .from(schema.users)
-    .where(inArray(schema.users.id, ids))
-    .all();
+    .where(inArray(schema.users.id, ids));
   return new Map(rows.map((r) => [r.id, r]));
 }
 
@@ -163,7 +164,7 @@ export async function mayViewCandidate(candidateId: string): Promise<boolean> {
     .select({ visible: schema.profiles.visibleToEmployers })
     .from(schema.profiles)
     .where(eq(schema.profiles.userId, candidateId))
-    .get();
+    .limit(1).then(first);
   if (profile?.visible) return true;
   const applied = await db
     .select({ id: schema.applications.id })
@@ -171,7 +172,7 @@ export async function mayViewCandidate(candidateId: string): Promise<boolean> {
     .innerJoin(schema.jobs, eq(schema.jobs.id, schema.applications.jobId))
     .innerJoin(schema.companies, eq(schema.companies.id, schema.jobs.companyId))
     .where(and(eq(schema.applications.userId, candidateId), eq(schema.companies.ownerId, viewer.id)))
-    .get();
+    .limit(1).then(first);
   return !!applied;
 }
 
@@ -188,6 +189,6 @@ export async function hiringContact(company: Company) {
       })
       .from(schema.users)
       .where(eq(schema.users.id, company.ownerId))
-      .get()) ?? null
+      .limit(1).then(first)) ?? null
   );
 }

@@ -14,11 +14,10 @@ export default async function CompaniesPage() {
   const rows = await db
     .select({
       company: schema.companies,
-      open: sql<number>`(select count(*) from jobs j where j.company_id = ${schema.companies.id} and j.status = 'open')`,
+      open: sql<number>`(select count(*) from jobs j where j.company_id = ${schema.companies.id} and j.status = 'open')::int`,
     })
     .from(schema.companies)
-    .orderBy(schema.companies.name)
-    .all();
+    .orderBy(schema.companies.name);
   const signedIn = !!(await currentUser());
   const hiring = rows
     .filter((r) => r.open > 0)

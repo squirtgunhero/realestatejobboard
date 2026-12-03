@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { currentUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { mayViewCandidate } from "@/lib/queries";
+import { first } from "@/lib/db/first";
 
 /**
  * Serves profile pictures and company logos, to signed-in members only.
@@ -16,12 +17,12 @@ export async function GET(_: Request, { params }: { params: Promise<{ key: strin
   const [, kind, id] = m;
 
   if (!(await currentUser())) return new Response("Not found", { status: 404 });
-  const image = await db.select().from(schema.images).where(eq(schema.images.id, key)).get();
+  const image = await db.select().from(schema.images).where(eq(schema.images.id, key)).limit(1).then(first);
   if (!image) return new Response("Not found", { status: 404 });
 
   let candidate = false;
   if (kind === "user") {
-    const owner = await db.select({ role: schema.users.role }).from(schema.users).where(eq(schema.users.id, id)).get();
+    const owner = await db.select({ role: schema.users.role }).from(schema.users).where(eq(schema.users.id, id)).limit(1).then(first);
     if (!owner) return new Response("Not found", { status: 404 });
     candidate = owner.role === "candidate";
     if (candidate && !(await mayViewCandidate(id))) return new Response("Not found", { status: 404 });

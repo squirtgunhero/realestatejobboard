@@ -1,6 +1,12 @@
 import { sql } from "drizzle-orm";
-import { blob, customType, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { bigint, boolean, customType, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { decryptBlob, decryptText, encryptBlob, encryptText } from "../crypto";
+
+/** Raw bytes (Postgres bytea). */
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "bytea",
+  fromDriver: (v) => (Buffer.isBuffer(v) ? v : Buffer.from(v as Uint8Array)),
+});
 
 /** Text encrypted at rest (see lib/crypto.ts). Stored as an ordinary TEXT column. */
 const encryptedText = customType<{ data: string; driverData: string }>({
@@ -9,17 +15,19 @@ const encryptedText = customType<{ data: string; driverData: string }>({
   fromDriver: decryptText,
 });
 
-/** Binary data encrypted at rest. Stored as an ordinary BLOB column. */
-const encryptedBlob = customType<{ data: Buffer; driverData: Buffer }>({
-  dataType: () => "blob",
+/** Binary data encrypted at rest. Stored as an ordinary bytea column. */
+const encryptedBytes = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "bytea",
   toDriver: encryptBlob,
-  fromDriver: (v) => decryptBlob(Buffer.isBuffer(v) ? v : Buffer.from(v as ArrayBuffer)),
+  fromDriver: (v) => decryptBlob(Buffer.isBuffer(v) ? v : Buffer.from(v as Uint8Array)),
 });
 
-const createdAt = () =>
-  integer("created_at", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`);
+const stamp = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
+const createdAt = () => stamp("created_at").notNull().defaultNow();
+/** Millisecond version stamps for cache-busting image URLs; too big for a 32-bit integer. */
+const version = (name: string) => bigint(name, { mode: "number" });
 
-export const users = sqliteTable("users", {
+export const users = pgTable("users", {
   id: text("id").primaryKey(),
   email: text("email").notNull().unique(),
   name: text("name").notNull(),
@@ -27,22 +35,26 @@ export const users = sqliteTable("users", {
   role: text("role", { enum: ["candidate", "employer", "admin"] }).notNull(),
   /** Job title, shown for hiring contacts ("Head of Talent"). */
   title: text("title").notNull().default(""),
-  links: text("links", { mode: "json" }).$type<Links>().notNull().default(sql`'{}'`),
+  links: jsonb("links").$type<Links>().notNull().default(sql`'{}'::jsonb`),
   /** Set when a profile picture is stored in `images`; bumps on change to bust caches. */
-  photoVersion: integer("photo_version"),
+  photoVersion: version("photo_version"),
   createdAt: createdAt(),
 });
 
 /** Links keyed by platform (see lib/links.ts), stored as full https URLs. */
 export type Links = Partial<Record<string, string>>;
 
-export const sessions = sqliteTable("sessions", {
-  id: text("id").primaryKey(), // sha256 of the cookie token
-  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
-});
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: text("id").primaryKey(), // sha256 of the cookie token
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: stamp("expires_at").notNull(),
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);
 
-export const companies = sqliteTable("companies", {
+export const companies = pgTable("companies", {
   id: text("id").primaryKey(),
   slug: text("slug").notNull().unique(),
   ownerId: text("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
@@ -52,17 +64,17 @@ export const companies = sqliteTable("companies", {
   website: text("website").notNull().default(""),
   size: text("size").notNull().default(""),
   about: text("about").notNull().default(""),
-  links: text("links", { mode: "json" }).$type<Links>().notNull().default(sql`'{}'`),
-  logoVersion: integer("logo_version"),
+  links: jsonb("links").$type<Links>().notNull().default(sql`'{}'::jsonb`),
+  logoVersion: version("logo_version"),
   createdAt: createdAt(),
 });
 
 /** Profile pictures and company logos. Key is "user:<id>" or "company:<id>". */
-export const images = sqliteTable("images", {
+export const images = pgTable("images", {
   id: text("id").primaryKey(),
   mime: text("mime").notNull(),
-  data: blob("data", { mode: "buffer" }).notNull(),
-  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`),
+  data: bytea("data").notNull(),
+  updatedAt: stamp("updated_at").notNull().defaultNow(),
 });
 
 export const SEGMENTS = ["brokerage", "executive", "proptech"] as const;
@@ -70,7 +82,7 @@ export const SENIORITY = ["entry", "mid", "senior", "director", "vp", "csuite"] 
 export const WORKPLACE = ["onsite", "hybrid", "remote"] as const;
 export const EMPLOYMENT = ["full-time", "part-time", "contract"] as const;
 
-export const jobs = sqliteTable(
+export const jobs = pgTable(
   "jobs",
   {
     id: text("id").primaryKey(),
@@ -87,32 +99,32 @@ export const jobs = sqliteTable(
     salaryMax: integer("salary_max"),
     summary: text("summary").notNull(),
     description: text("description").notNull(),
-    skills: text("skills", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    skills: jsonb("skills").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
     status: text("status", { enum: ["open", "closed"] }).notNull().default("open"),
     createdAt: createdAt(),
   },
   (t) => [index("jobs_status_idx").on(t.status, t.createdAt), index("jobs_company_idx").on(t.companyId)],
 );
 
-export const profiles = sqliteTable("profiles", {
+export const profiles = pgTable("profiles", {
   userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
   headline: text("headline").notNull().default(""),
   about: text("about").notNull().default(""),
   location: text("location").notNull().default(""),
   seniority: text("seniority", { enum: SENIORITY }),
   yearsExperience: integer("years_experience"),
-  segments: text("segments", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
-  openToRemote: integer("open_to_remote", { mode: "boolean" }).notNull().default(true),
-  visibleToEmployers: integer("visible_to_employers", { mode: "boolean" }).notNull().default(true),
-  skills: text("skills", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+  segments: jsonb("segments").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  openToRemote: boolean("open_to_remote").notNull().default(true),
+  visibleToEmployers: boolean("visible_to_employers").notNull().default(true),
+  skills: jsonb("skills").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
   resumeText: encryptedText("resume_text").notNull().default(""),
   resumeFileName: text("resume_file_name"),
   resumeMime: text("resume_mime"),
-  resumeFile: encryptedBlob("resume_file"),
-  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`),
+  resumeFile: encryptedBytes("resume_file"),
+  updatedAt: stamp("updated_at").notNull().defaultNow(),
 });
 
-export const applications = sqliteTable(
+export const applications = pgTable(
   "applications",
   {
     id: text("id").primaryKey(),
@@ -125,18 +137,18 @@ export const applications = sqliteTable(
       .default("new"),
     createdAt: createdAt(),
   },
-  (t) => [uniqueIndex("applications_job_user").on(t.jobId, t.userId)],
+  (t) => [uniqueIndex("applications_job_user").on(t.jobId, t.userId), index("applications_user_idx").on(t.userId)],
 );
 
 /** Roles a member bookmarked to come back to. */
-export const savedJobs = sqliteTable(
+export const savedJobs = pgTable(
   "saved_jobs",
   {
     userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     jobId: text("job_id").notNull().references(() => jobs.id, { onDelete: "cascade" }),
     createdAt: createdAt(),
   },
-  (t) => [uniqueIndex("saved_jobs_user_job").on(t.userId, t.jobId)],
+  (t) => [primaryKey({ columns: [t.userId, t.jobId] })],
 );
 
 export type User = typeof users.$inferSelect;

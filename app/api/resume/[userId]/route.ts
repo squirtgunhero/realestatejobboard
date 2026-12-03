@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { currentUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { mayViewCandidate } from "@/lib/queries";
+import { first } from "@/lib/db/first";
 
 /**
  * Serves a candidate's original resume file: to the candidate, and to employers
@@ -11,7 +12,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ userId: st
   const { userId } = await params;
   if (!(await currentUser())) return new Response("Sign in to view resumes.", { status: 401 });
 
-  const profile = await db.select().from(schema.profiles).where(eq(schema.profiles.userId, userId)).get();
+  const profile = await db.select().from(schema.profiles).where(eq(schema.profiles.userId, userId)).limit(1).then(first);
   if (!profile?.resumeFile) return new Response("No resume on file.", { status: 404 });
   if (!(await mayViewCandidate(userId))) return new Response("You don't have access to this resume.", { status: 403 });
 

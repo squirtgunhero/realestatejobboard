@@ -12,6 +12,7 @@ import { LINK_SETS } from "@/lib/links";
 import { SENIORITY_LABEL, WORKPLACE_LABEL, ago, salary } from "@/lib/format";
 import type { MatchResult } from "@/lib/match";
 import { employerCompany, rankCandidatesForJob, usersByIds } from "@/lib/queries";
+import { first } from "@/lib/db/first";
 
 export const metadata: Metadata = { title: "Applicants" };
 
@@ -27,22 +28,20 @@ export default async function EmployerJobPage({
   const user = await requireUser("employer", `/employer/jobs/${id}`);
   const company = await employerCompany(user.id);
   if (!company) notFound();
-  const job = await db.select().from(schema.jobs).where(and(eq(schema.jobs.id, id), eq(schema.jobs.companyId, company.id))).get();
+  const job = await db.select().from(schema.jobs).where(and(eq(schema.jobs.id, id), eq(schema.jobs.companyId, company.id))).limit(1).then(first);
   if (!job) notFound();
 
   const apps = await db
     .select({ app: schema.applications, profile: schema.profiles })
     .from(schema.applications)
     .innerJoin(schema.profiles, eq(schema.profiles.userId, schema.applications.userId))
-    .where(eq(schema.applications.jobId, job.id))
-    .all();
+    .where(eq(schema.applications.jobId, job.id));
   const appliedIds = new Set(apps.map((a) => a.profile.userId));
 
   const visible = await db
     .select()
     .from(schema.profiles)
-    .where(and(eq(schema.profiles.visibleToEmployers, true), ne(schema.profiles.resumeText, "")))
-    .all();
+    .where(and(eq(schema.profiles.visibleToEmployers, true), ne(schema.profiles.resumeText, "")));
 
   const [rankedApplicants, rankedOthers] = await Promise.all([
     rankCandidatesForJob(job, apps.map((a) => a.profile)),

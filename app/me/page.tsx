@@ -35,16 +35,14 @@ export default async function MePage() {
       .innerJoin(schema.jobs, eq(schema.jobs.id, schema.applications.jobId))
       .innerJoin(schema.companies, eq(schema.companies.id, schema.jobs.companyId))
       .where(eq(schema.applications.userId, user.id))
-      .orderBy(desc(schema.applications.createdAt))
-      .all(),
+      .orderBy(desc(schema.applications.createdAt)),
     db
       .select({ job: schema.jobs, company: schema.companies, savedAt: schema.savedJobs.createdAt })
       .from(schema.savedJobs)
       .innerJoin(schema.jobs, eq(schema.jobs.id, schema.savedJobs.jobId))
       .innerJoin(schema.companies, eq(schema.companies.id, schema.jobs.companyId))
       .where(eq(schema.savedJobs.userId, user.id))
-      .orderBy(desc(schema.savedJobs.createdAt))
-      .all(),
+      .orderBy(desc(schema.savedJobs.createdAt)),
   ]);
 
   const top = scores

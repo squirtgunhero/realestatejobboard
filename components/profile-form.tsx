@@ -54,7 +54,7 @@ export function ResumeUpload({ hasResume }: { hasResume: boolean }) {
               <path d="M1 1h13l7 7v17H1z M14 1v7h7" fill="none" stroke="currentColor" strokeWidth="1.3" />
             </svg>
             <span className="text-[16px]">{name ?? (hasResume ? "Drop a new resume here, or choose a file" : "Drop your resume here, or choose a file")}</span>
-            <span className="mt-1 text-sm text-muted">{name ? "Ready to upload" : "PDF, Word (.docx) or text, up to 5 MB"}</span>
+            <span className="mt-1 text-sm text-muted">{name ? "Ready to upload" : "PDF, Word (.docx) or text, up to 4 MB"}</span>
             <input
               id="resume"
               name="resume"

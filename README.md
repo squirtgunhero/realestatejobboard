@@ -6,10 +6,12 @@ A job board for real estate: brokerage staff, executive and C-suite roles, and p
 
 ```bash
 npm install
-npx drizzle-kit push      # creates maverix.db (SQLite); `npm run dev` also runs this, so pulled schema changes apply themselves
+npx drizzle-kit push      # creates the local database in .pglite/; `npm run dev` also runs this
 npm run db:seed           # fictional companies, 23 roles, demo accounts
 npm run dev               # http://localhost:3000
 ```
+
+The database is Postgres. Locally it's PGlite, a full Postgres that runs inside Node and keeps its data in `.pglite/`, so there's nothing to install. PGlite allows one process at a time: stop the dev server before running `npm run db:seed`. To use a real Postgres locally instead, set `DATABASE_URL=postgres://...`.
 
 Demo logins, all with password `maverix-demo`:
 
@@ -53,14 +55,15 @@ Next.js 16 (App Router, server actions), Tailwind CSS 4, Drizzle ORM on libSQL/S
 
 ## Deploying
 
-The app runs anywhere Node runs. For serverless hosting (such as Vercel), SQLite files don't persist, so point it at a hosted libSQL database (for example Turso):
+Production runs on Vercel with Supabase Postgres.
 
-```bash
-DATABASE_URL=libsql://your-db.turso.io
-DATABASE_AUTH_TOKEN=...
-```
+1. **Database.** Apply the SQL files in `drizzle/` to the Supabase project in order (SQL editor, or `DATABASE_URL=... npx drizzle-kit migrate`). Then apply `supabase/security.sql`: it turns on row level security for every table, so Supabase's public API (the anon and authenticated keys) can read nothing, and creates the `maverix_app` role the app connects as.
+2. **Vercel environment variables:**
+   - `DATABASE_URL`: the Supabase transaction pooler (port 6543) with the app role, e.g. `postgres://maverix_app.<project-ref>:<password>@aws-1-us-east-1.pooler.supabase.com:6543/postgres`
+   - `DATA_ENCRYPTION_KEY`: from `npm run key`
+3. **Schema changes:** edit `lib/db/schema.ts`, run `npx drizzle-kit generate`, and apply the new file in `drizzle/` to Supabase before deploying the code that needs it.
 
-Then run `npx drizzle-kit push` and optionally `npm run db:seed` against it. Resume files are stored in the database (5 MB limit each).
+Resume uploads are capped at 4 MB, under Vercel's 4.5 MB request limit.
 
 ## Security
 
@@ -85,8 +88,8 @@ What protects the site and its data, and what's left to the host.
 
 **Left to the host**
 - HTTPS, and a proxy or platform that sets the visitor's address (see below).
-- Encryption of the database at rest and backups: Turso and most managed databases do both; turn on point-in-time recovery.
-- Keeping `DATA_ENCRYPTION_KEY` and `DATABASE_AUTH_TOKEN` in the host's secret settings, never in the repository.
+- Encryption of the database at rest and backups: Supabase encrypts at rest and backs up daily; point-in-time recovery needs a paid plan.
+- Keeping `DATA_ENCRYPTION_KEY` and `DATABASE_URL` in the host's secret settings, never in the repository.
 - Firewall and DDoS protection (Vercel Firewall or Cloudflare).
 
 **Not built yet:** email verification and password reset, two-factor sign-in for employers, account deletion and data export for candidates, and an audit log of sign-ins and data access. A professional penetration test before launch is worth it for a site holding resumes.

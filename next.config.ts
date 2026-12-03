@@ -17,8 +17,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
-  serverExternalPackages: ["@libsql/client", "unpdf", "mammoth"],
-  experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  serverExternalPackages: ["@electric-sql/pglite", "postgres", "unpdf", "mammoth"],
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
 };
 
 export default nextConfig;

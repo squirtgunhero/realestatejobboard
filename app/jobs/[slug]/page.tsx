@@ -11,6 +11,7 @@ import { db, schema } from "@/lib/db";
 import { EMPLOYMENT_LABEL, SEGMENT_LABEL, SENIORITY_LABEL, WORKPLACE_LABEL, ago, salary, salaryLong } from "@/lib/format";
 import { plainRedacted } from "@/lib/privacy";
 import { getJob, getProfile, hiringContact, listJobs, rankCandidatesForJob, type JobWithCompany } from "@/lib/queries";
+import { first } from "@/lib/db/first";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -37,14 +38,14 @@ export default async function JobPage({ params }: Props) {
           .select({ id: schema.applications.id, createdAt: schema.applications.createdAt })
           .from(schema.applications)
           .where(and(eq(schema.applications.jobId, job.id), eq(schema.applications.userId, user.id)))
-          .get()
+          .limit(1).then(first)
       : null,
     user
       ? db
           .select({ jobId: schema.savedJobs.jobId })
           .from(schema.savedJobs)
           .where(and(eq(schema.savedJobs.jobId, job.id), eq(schema.savedJobs.userId, user.id)))
-          .get()
+          .limit(1).then(first)
       : null,
     job.company.hidden ? null : hiringContact(job.company),
     listJobs({}, 80),

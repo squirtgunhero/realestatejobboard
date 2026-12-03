@@ -1,7 +1,7 @@
 import "server-only";
 
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-export const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+export const MAX_RESUME_BYTES = 4 * 1024 * 1024;
 
 /** Pull plain text out of an uploaded resume. Throws a user-facing message on failure. */
 /** A problem with the upload the person can fix; its message is safe to show them. */
@@ -18,7 +18,7 @@ export async function resumeToText(file: File): Promise<{ text: string; buffer: 
           ? "txt"
           : null;
   if (!kind) throw new ResumeError("Upload a PDF, Word (.docx) or plain text file.");
-  if (file.size > MAX_RESUME_BYTES) throw new ResumeError("Resumes can be up to 5 MB.");
+  if (file.size > MAX_RESUME_BYTES) throw new ResumeError("Resumes can be up to 4 MB.");
 
   const buffer = Buffer.from(await file.arrayBuffer());
   // The name and type come from the browser, so check the file's contents match.

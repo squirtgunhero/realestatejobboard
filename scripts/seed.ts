@@ -12,7 +12,7 @@ import type { Job } from "../lib/db/schema";
 
 // The seed wipes every table and creates accounts with a published password, so it
 // refuses to touch anything but a local database unless told so explicitly.
-const remote = !!process.env.DATABASE_URL && !process.env.DATABASE_URL.startsWith("file:");
+const remote = /^postgres(ql)?:\/\//.test(process.env.DATABASE_URL ?? "");
 if ((remote || process.env.NODE_ENV === "production") && !process.argv.includes("--wipe-remote-database")) {
   console.error(
     "Refusing to seed: this would delete all data in a non-local database and add demo accounts anyone can sign in to.\n" +
