@@ -80,7 +80,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         ) : (
           <p className="text-muted">
             <Link href={user ? "/me" : "/signup"} className="font-semibold text-ink underline decoration-tape decoration-2 underline-offset-4">
-              Add your resume
+              Create your profile
             </Link>{" "}
             to see your fit for each role.
           </p>

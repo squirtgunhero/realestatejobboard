@@ -70,7 +70,7 @@ export function QuickMatch() {
             ))}
           </ol>
           <Link href="/signup" className="btn-ink mt-5 w-full">
-            Upload your full resume
+            Create your profile
           </Link>
         </div>
       )}

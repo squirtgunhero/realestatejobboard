@@ -18,7 +18,7 @@ export default async function Home() {
             Real estate hiring, from the front desk to the corner office.
           </h1>
           <p className="mt-7 max-w-[34rem] text-[19px] leading-[1.55] text-ink/80">
-            Brokerages, real estate executives and proptech teams post their openings here. Upload your resume and every
+            Brokerages, real estate executives and proptech teams post their openings here. Create your profile and every
             role is ranked by how well you fit it, with the reasons spelled out.
           </p>
           <form action="/jobs" className="mt-9 flex max-w-xl flex-col gap-2 sm:flex-row">

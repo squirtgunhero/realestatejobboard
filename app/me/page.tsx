@@ -49,7 +49,7 @@ export default async function MePage() {
       <h1 className="display text-[clamp(2.4rem,5vw,3.8rem)]">{hasResume ? "Your matches" : `Welcome, ${user.name.split(" ")[0]}`}</h1>
       {!hasResume && (
         <p className="mt-4 max-w-xl text-lg text-muted">
-          Upload your resume and we&rsquo;ll score it against every open role, with the reasons for each score.
+          Finish your profile by adding your resume. We&rsquo;ll score it against every open role, with the reasons for each score.
         </p>
       )}
 

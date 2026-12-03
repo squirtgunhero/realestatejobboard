@@ -9,7 +9,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "MAVERIX Jobs — Careers in real estate", template: "%s | MAVERIX Jobs" },
   description:
-    "Jobs at brokerages, in the real estate C-suite and at proptech companies. Upload your resume and see every role ranked by fit.",
+    "Jobs at brokerages, in the real estate C-suite and at proptech companies. Create your profile and see every role ranked by fit.",
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -69,7 +69,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <li><Link href="/jobs?segment=proptech" className="hover:text-tape">PropTech</Link></li>
             </ul>
             <ul className="space-y-2">
-              <li><Link href="/signup" className="hover:text-tape">Upload your resume</Link></li>
+              <li><Link href="/signup" className="hover:text-tape">Create your profile</Link></li>
               <li><Link href="/hire" className="hover:text-tape">Post a job</Link></li>
               <li><Link href="/companies" className="hover:text-tape">Companies</Link></li>
             </ul>

@@ -134,8 +134,8 @@ export default async function JobPage({ params }: Props) {
             ) : user?.role === "candidate" ? (
               <>
                 <p className="text-lg font-bold">See how you fit this role</p>
-                <p className="mt-2 text-[15px] text-muted">Upload your resume once. We&rsquo;ll score it against this role and every other one.</p>
-                <Link href="/me" className="btn-tape mt-5 w-full">Add your resume</Link>
+                <p className="mt-2 text-[15px] text-muted">Add your resume to your profile once. We&rsquo;ll score it against this role and every other one.</p>
+                <Link href="/me" className="btn-tape mt-5 w-full">Create your profile</Link>
               </>
             ) : user?.role === "employer" ? (
               <p className="text-[15px] text-muted">You&rsquo;re signed in as an employer. Candidates apply from this panel.</p>
@@ -143,9 +143,9 @@ export default async function JobPage({ params }: Props) {
               <>
                 <p className="text-lg font-bold">Interested?</p>
                 <p className="mt-2 text-[15px] text-muted">
-                  Create a free account and upload your resume. You&rsquo;ll see your fit for this role before you apply.
+                  Create your free profile with your resume. You&rsquo;ll see your fit for this role before you apply.
                 </p>
-                <Link href={`/signup?next=/jobs/${job.slug}`} className="btn-tape mt-5 w-full">Create account to apply</Link>
+                <Link href={`/signup?next=/jobs/${job.slug}`} className="btn-tape mt-5 w-full">Create your profile</Link>
                 <p className="mt-3 text-center text-sm text-muted">
                   Have an account? <Link href={`/signin?next=/jobs/${job.slug}`} className="font-semibold text-ink underline underline-offset-4">Sign in</Link>
                 </p>
