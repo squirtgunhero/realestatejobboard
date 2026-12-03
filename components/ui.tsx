@@ -143,7 +143,7 @@ export function Description({ text }: { text: string }) {
 
 export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="border border-line bg-surface px-6 py-12 text-center">
+    <div className="bg-paper px-6 py-12 text-center">
       <p className="text-[20px]">{title}</p>
       {children && <div className="mx-auto mt-2 max-w-md text-muted">{children}</div>}
       {action && <div className="mt-6">{action}</div>}

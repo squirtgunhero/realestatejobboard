@@ -31,7 +31,7 @@ export function JobRow({ job, match }: { job: JobWithCompany; match?: MatchResul
   const pay = salary(job.salaryMin, job.salaryMax);
   const lead = match?.reasons[0];
   return (
-    <li className="group relative border-b border-ink/12 transition-colors hover:bg-surface">
+    <li className="group relative border-b border-ink/12 transition-colors hover:bg-paper/70">
       <div className={`grid grid-cols-[44px_minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 py-5 @3xl:items-center @3xl:gap-x-6 @3xl:px-0 ${COLS}`}>
         <CompanyMark company={job.company} />
         <div className="min-w-0">

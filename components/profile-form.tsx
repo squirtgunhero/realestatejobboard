@@ -41,7 +41,7 @@ export function ResumeUpload({ hasResume }: { hasResume: boolean }) {
               }
             }}
             className={`flex cursor-pointer flex-col items-center justify-center border border-dashed px-5 py-9 text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-brand ${
-              over ? "border-brand bg-brand-soft" : name ? "border-ink bg-surface" : "border-ink/30 bg-paper/60 hover:border-ink"
+              over ? "border-brand bg-brand-soft" : name ? "border-ink bg-surface" : "border-ink/30 bg-paper hover:border-ink"
             }`}
           >
             <svg aria-hidden width="22" height="26" viewBox="0 0 22 26" className={`mb-3 ${name ? "text-brand" : "text-ink/50"}`}>

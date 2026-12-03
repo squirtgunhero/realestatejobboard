@@ -95,7 +95,7 @@ export default async function Home() {
       </section>
 
       <section className="mx-auto mt-28 max-w-[1240px] px-5 md:px-8">
-        <div className="grid gap-12 bg-surface px-6 py-14 md:px-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="grid gap-12 bg-paper px-6 py-14 md:px-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div>
             <h2 className="display text-[clamp(2rem,3.6vw,2.9rem)]">How the fit score reads you</h2>
             <div className="mt-10 max-w-sm border-t border-ink pt-5" aria-hidden>

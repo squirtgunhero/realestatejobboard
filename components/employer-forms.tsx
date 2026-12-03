@@ -151,7 +151,7 @@ export function JobForm({ job }: { job: Job | null }) {
               </div>
             </div>
 
-            <details className=" border border-ink/15 bg-surface p-5" open={!!job}>
+            <details className="bg-paper p-5" open={!!job}>
               <summary className="cursor-pointer">Skills to match on</summary>
               <p className="mt-2 text-[15px] text-muted">
                 {job

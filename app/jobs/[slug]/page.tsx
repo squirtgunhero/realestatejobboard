@@ -106,7 +106,7 @@ export default async function JobPage({ params }: Props) {
         </div>
 
         <aside id="apply" className="lg:sticky lg:top-[92px] lg:self-start">
-          <div className="bg-surface p-7">
+          <div className="bg-paper p-7">
             {isOwner ? (
               <>
                 <p className="text-[20px]">You posted this role.</p>

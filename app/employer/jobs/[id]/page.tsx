@@ -80,7 +80,7 @@ export default async function EmployerJobPage({
 
     <div className="mx-auto max-w-[1240px] px-5 md:px-8">
       {posted && (
-        <p role="status" className="mt-10 border-l-2 border-brand bg-surface px-5 py-4">
+        <p role="status" className="mt-10 border-l-2 border-brand bg-paper px-5 py-4">
           Your role is live. We matched {job.skills.length} skills from the description; adjust them under Edit job if any are off.
         </p>
       )}

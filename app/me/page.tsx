@@ -104,7 +104,7 @@ export default async function MePage() {
 
         <aside className="space-y-10">
           {hasResume && (
-            <section id="add-resume" className="bg-surface p-6">
+            <section id="add-resume" className="bg-paper p-6">
               <h2 className="text-lg">What we read from your resume</h2>
               <p className="mt-1 truncate text-sm text-muted">{profile!.resumeFileName}</p>
               <dl className="mt-5 grid grid-cols-2 gap-4">
