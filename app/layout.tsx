@@ -4,13 +4,23 @@ import type { ReactNode } from "react";
 import { currentUser } from "@/lib/auth";
 import { NavLink } from "@/components/nav";
 import { Avatar, Wordmark } from "@/components/ui";
+import { shareImage } from "@/lib/site";
 import { signOut } from "./actions";
 import "./globals.css";
 
+const siteUrl =
+  process.env.SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+
+const description =
+  "Jobs at brokerages, in the real estate C-suite and at proptech companies. Create your profile and see every role ranked by fit.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: { default: "MAVERIX Careers — Jobs in real estate", template: "%s | MAVERIX Careers" },
-  description:
-    "Jobs at brokerages, in the real estate C-suite and at proptech companies. Create your profile and see every role ranked by fit.",
+  description,
+  openGraph: { type: "website", siteName: "MAVERIX Careers", description, images: [shareImage] },
+  twitter: { card: "summary_large_image", images: [shareImage.url] },
 };
 
 

@@ -12,14 +12,27 @@ import { EMPLOYMENT_LABEL, SEGMENT_LABEL, SENIORITY_LABEL, WORKPLACE_LABEL, ago,
 import { plainRedacted } from "@/lib/privacy";
 import { getJob, getProfile, hiringContact, listJobs, rankCandidatesForJob, type JobWithCompany } from "@/lib/queries";
 import { first } from "@/lib/db/first";
+import { shareImage } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const job = await getJob((await params).slug);
   if (!job) return {};
-  if (job.company.hidden) return { title: plainRedacted(job.title), description: plainRedacted(job.summary) };
-  return { title: `${job.title} at ${job.company.name}`, description: job.summary };
+  const [title, description] = job.company.hidden
+    ? [plainRedacted(job.title), plainRedacted(job.summary)]
+    : [`${job.title} at ${job.company.name}`, job.summary];
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      siteName: "MAVERIX Careers",
+      type: "website",
+      images: [shareImage],
+    },
+  };
 }
 
 export default async function JobPage({ params }: Props) {

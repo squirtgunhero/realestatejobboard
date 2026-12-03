@@ -173,7 +173,7 @@ export default async function Home() {
             <h2 className="display max-w-3xl text-[clamp(2rem,3.6vw,2.9rem)]">
               Hiring at a brokerage or proptech company? Post a role in about five minutes.
             </h2>
-            <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-muted">
+            <p className="mt-5 max-w-3xl text-[17px] leading-relaxed text-muted">
               You&rsquo;ll see applicants ranked by fit, and qualified people who haven&rsquo;t applied yet.
             </p>
           </div>
