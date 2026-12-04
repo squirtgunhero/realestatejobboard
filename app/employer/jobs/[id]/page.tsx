@@ -38,10 +38,13 @@ export default async function EmployerJobPage({
     .where(eq(schema.applications.jobId, job.id));
   const appliedIds = new Set(apps.map((a) => a.profile.userId));
 
-  const visible = await db
-    .select()
-    .from(schema.profiles)
-    .where(and(eq(schema.profiles.visibleToEmployers, true), ne(schema.profiles.resumeText, "")));
+  // Candidates who haven't applied are shown only to approved companies.
+  const visible = company.approvedAt
+    ? await db
+        .select()
+        .from(schema.profiles)
+        .where(and(eq(schema.profiles.visibleToEmployers, true), ne(schema.profiles.resumeText, "")))
+    : [];
 
   const [rankedApplicants, rankedOthers] = await Promise.all([
     rankCandidatesForJob(job, apps.map((a) => a.profile)),
@@ -107,8 +110,10 @@ export default async function EmployerJobPage({
           </ul>
         ) : (
           <div className="mt-5">
-            <Empty title="No applicants yet" action={<Link href={`/jobs/${job.slug}`} className="btn-line">View the posting</Link>}>
-              New roles usually see their first applicants within a few days. In the meantime, look at the strong matches below.
+            <Empty title={company.approvedAt ? "No applicants yet" : "Waiting for approval"} action={<Link href={`/jobs/${job.slug}`} className="btn-line">View the posting</Link>}>
+              {company.approvedAt
+                ? "New roles usually see their first applicants within a few days. In the meantime, look at the strong matches below."
+                : "This role goes live once we've approved your company. Only you can see it until then."}
             </Empty>
           </div>
         )}

@@ -442,7 +442,7 @@ Software Engineer, Ledgerly, 2017 to 2020
 
 async function main() {
   console.log("Resetting tables…");
-  for (const t of [schema.savedJobs, schema.applications, schema.jobs, schema.images, schema.companies, schema.profiles, schema.sessions, schema.users]) {
+  for (const t of [schema.rateLimits, schema.savedJobs, schema.applications, schema.jobs, schema.images, schema.companies, schema.profiles, schema.sessions, schema.users]) {
     await db.delete(t);
   }
 
@@ -473,7 +473,7 @@ async function main() {
     }
     const id = newId();
     companyIds[key] = id;
-    await db.insert(schema.companies).values({ id, slug: slugify(c.name), ownerId, ...c });
+    await db.insert(schema.companies).values({ id, slug: slugify(c.name), ownerId, approvedAt: new Date(), ...c });
   }
 
   const now = Date.now();

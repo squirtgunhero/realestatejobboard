@@ -20,15 +20,17 @@ async function load(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!(await currentUser())) return { title: "Company" };
   const c = await load((await params).slug);
-  return c ? { title: c.name, description: c.about.slice(0, 160) } : {};
+  return c?.approvedAt ? { title: c.name, description: c.about.slice(0, 160) } : {};
 }
 
 /** Members only: company identities are hidden from signed-out visitors. */
 export default async function CompanyPage({ params }: Props) {
   const { slug } = await params;
-  await requireUser(undefined, `/companies/${slug}`);
+  const viewer = await requireUser(undefined, `/companies/${slug}`);
   const company = await load(slug);
   if (!company) notFound();
+  // Waiting for approval: visible to its owner and admins only.
+  if (!company.approvedAt && viewer.id !== company.ownerId && viewer.role !== "admin") notFound();
   const jobs = (await listJobs()).filter((j) => j.companyId === company.id);
 
   const contact = await hiringContact(company);

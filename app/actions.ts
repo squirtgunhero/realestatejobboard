@@ -5,10 +5,11 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { burnPasswordCheck, currentUser, endSession, hashPassword, passwordProblem, requireUser, startSession, verifyPassword } from "@/lib/auth";
+import { burnPasswordCheck, currentUser, endOtherSessions, endSession, hashPassword, passwordProblem, requireUser, startSession, verifyPassword } from "@/lib/auth";
 import { clientIp } from "@/lib/client-ip";
 import { safeNext } from "@/lib/safe-next";
-import { signInAllowed, signInFailed, signUpAllowed } from "@/lib/throttle";
+import { passwordChangeAllowed, signInAllowed, signInFailed, signUpAllowed } from "@/lib/throttle";
+import { redact } from "@/lib/privacy";
 import { db, schema } from "@/lib/db";
 import { EMPLOYMENT, SEGMENTS, SENIORITY, WORKPLACE } from "@/lib/db/schema";
 import { slugify } from "@/lib/format";
@@ -44,7 +45,7 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
   const { name, email, password, role } = parsed.data;
   const weak = passwordProblem(password, email);
   if (weak) return { error: weak, fields: fields(fd) };
-  const limited = signUpAllowed(clientIp(await headers()));
+  const limited = await signUpAllowed(clientIp(await headers()));
   if (limited) return { error: limited, fields: fields(fd) };
   const exists = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email)).limit(1).then(first);
   if (exists) return { error: "There's already an account with that email. Sign in instead.", fields: fields(fd) };
@@ -59,22 +60,39 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
 export async function signIn(_: FormState, fd: FormData): Promise<FormState> {
   const email = String(fd.get("email") ?? "").trim().toLowerCase().slice(0, 254);
   const password = String(fd.get("password") ?? "");
-  const limited = signInAllowed(clientIp(await headers()), email);
+  const ip = clientIp(await headers());
+  const limited = await signInAllowed(ip, email);
   if (limited) return { error: limited, fields: fields(fd) };
   const user = await db.select().from(schema.users).where(eq(schema.users.email, email)).limit(1).then(first);
   // Unknown emails get the same password check, so the reply time doesn't reveal which accounts exist.
   const ok = user ? await verifyPassword(password, user.passwordHash) : await burnPasswordCheck(password);
   if (!user || !ok) {
-    signInFailed(email);
+    await signInFailed(ip, email);
     return { error: "That email and password don't match an account.", fields: fields(fd) };
   }
   await startSession(user.id);
-  redirect(safeNext(fd.get("next"), user.role === "employer" ? "/employer" : "/me"));
+  redirect(safeNext(fd.get("next"), user.role === "admin" ? "/admin" : user.role === "employer" ? "/employer" : "/me"));
 }
 
 export async function signOut() {
   await endSession();
   redirect("/");
+}
+
+/** Changes the signed-in person's password and signs them out everywhere else. */
+export async function changePassword(_: FormState, fd: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const current = String(fd.get("current") ?? "");
+  const next = String(fd.get("password") ?? "");
+  const limited = await passwordChangeAllowed(user.id);
+  if (limited) return { error: limited };
+  if (!(await verifyPassword(current, user.passwordHash))) return { error: "Your current password isn't right." };
+  const weak = passwordProblem(next, user.email);
+  if (weak) return { error: weak };
+  if (next === current) return { error: "Choose a password you haven't used here before." };
+  await db.update(schema.users).set({ passwordHash: await hashPassword(next) }).where(eq(schema.users.id, user.id));
+  await endOtherSessions(user.id);
+  return { ok: "Password changed. You've been signed out on your other devices." };
 }
 
 /* ---------- Quick match (no account) ---------- */
@@ -178,7 +196,8 @@ export async function applyToJob(_: FormState, fd: FormData): Promise<FormState>
   const profile = await getProfile(user.id);
   if (!profile?.resumeText) return { error: "Add your resume first so the employer can see it." };
   const job = await db.select().from(schema.jobs).where(eq(schema.jobs.id, jobId)).limit(1).then(first);
-  if (!job || job.status !== "open") return { error: "This role is no longer taking applications." };
+  const employer = job && (await db.select().from(schema.companies).where(eq(schema.companies.id, job.companyId)).limit(1).then(first));
+  if (!job || job.status !== "open" || !employer?.approvedAt) return { error: "This role is no longer taking applications." };
 
   const [{ match }] = await rankCandidatesForJob(job, [profile]);
   await db
@@ -350,10 +369,22 @@ export async function saveJob(_: FormState, fd: FormData): Promise<FormState> {
     redirect(`/employer/jobs/${id}`);
   }
   const newJobId = newId();
-  await db.insert(schema.jobs).values({ id: newJobId, slug: `${slugify(d.title)}-${shortId()}`, companyId: company.id, ...values });
+  await db.insert(schema.jobs).values({ id: newJobId, slug: `${slugify(redact(d.title, company)) || "role"}-${shortId()}`, companyId: company.id, ...values });
   revalidatePath("/jobs");
   revalidatePath("/employer");
   redirect(`/employer/jobs/${newJobId}?posted=1`);
+}
+
+/* ---------- Admin ---------- */
+
+/** Approves a company (its roles go public and it can see candidates) or takes approval back. */
+export async function setCompanyApproval(fd: FormData) {
+  const user = await requireUser("admin");
+  if (user.role !== "admin") return;
+  const id = String(fd.get("id")).slice(0, 64);
+  const approvedAt = fd.get("approve") === "1" ? new Date() : null;
+  await db.update(schema.companies).set({ approvedAt }).where(eq(schema.companies.id, id));
+  revalidatePath("/", "layout");
 }
 
 export async function setJobStatus(fd: FormData) {

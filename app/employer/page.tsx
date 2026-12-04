@@ -1,6 +1,7 @@
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChangePasswordForm } from "@/components/auth-forms";
 import { CompanyForm, PersonForm } from "@/components/employer-forms";
 import { ImagePicker } from "@/components/profile-bits";
 import { Avatar, CompanyMark, Empty, PageBand } from "@/components/ui";
@@ -43,10 +44,13 @@ export default async function EmployerPage() {
     .orderBy(desc(schema.jobs.createdAt));
 
   // Strong matches who haven't applied, the same rule as on each role's page.
-  const visible = await db
-    .select()
-    .from(schema.profiles)
-    .where(and(eq(schema.profiles.visibleToEmployers, true), ne(schema.profiles.resumeText, "")));
+  // Candidates are shown only to approved companies.
+  const visible = company.approvedAt
+    ? await db
+        .select()
+        .from(schema.profiles)
+        .where(and(eq(schema.profiles.visibleToEmployers, true), ne(schema.profiles.resumeText, "")))
+    : [];
   const applied = await db
     .select({ jobId: schema.applications.jobId, userId: schema.applications.userId })
     .from(schema.applications)
@@ -76,6 +80,14 @@ export default async function EmployerPage() {
       </div>
     </div>
     <div className="mx-auto max-w-[1240px] px-5 md:px-8">
+      {!company.approvedAt && (
+        <div role="status" className="mt-10 border-l-2 border-ink bg-paper px-6 py-5">
+          <p className="text-[17px]">We&rsquo;re reviewing {company.name}.</p>
+          <p className="mt-1 max-w-[68ch] text-[15px] text-muted">
+            We check each new company before it goes public. You can post roles now; they go live, and you can see matching candidates, as soon as you&rsquo;re approved.
+          </p>
+        </div>
+      )}
 
       {rows.length === 0 ? (
         <div className="mt-10">
@@ -117,6 +129,11 @@ export default async function EmployerPage() {
           <ImagePicker target="user" current={imageUrl("user", user.id, user.photoVersion)} fallback={<Avatar person={user} size={96} />} />
           <PersonForm person={{ name: user.name, title: user.title, links: user.links }} />
         </div>
+      </section>
+
+      <section id="password" className="mt-20 grid gap-8 border-t border-ink pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+        <h2 className="display text-[32px]">Password</h2>
+        <ChangePasswordForm />
       </section>
     </div>
     </>

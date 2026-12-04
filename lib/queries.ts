@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, isNotNull, or, sql } from "drizzle-orm";
 import { currentUser } from "./auth";
 import { db, schema } from "./db";
 import type { Company, Job, Links, Profile, Segment } from "./db/schema";
@@ -26,7 +26,7 @@ export interface JobFilters {
  */
 export async function listJobs(f: JobFilters = {}, limit = 200): Promise<JobWithCompany[]> {
   const signedIn = !!(await currentUser());
-  const where = [eq(schema.jobs.status, "open")];
+  const where = [eq(schema.jobs.status, "open"), isNotNull(schema.companies.approvedAt)];
   if (f.segment && ["brokerage", "executive", "proptech"].includes(f.segment))
     where.push(eq(schema.jobs.segment, f.segment as Segment));
   if (f.workplace && ["onsite", "hybrid", "remote"].includes(f.workplace))
@@ -76,14 +76,18 @@ export async function getJob(slug: string): Promise<JobWithCompany | null> {
     .limit(1).then(first);
   if (!row) return null;
   const job = { ...row.job, company: row.company };
-  return (await currentUser()) ? job : maskJob(job);
+  const viewer = await currentUser();
+  // A company waiting for approval: only its owner (and admins) can see its roles.
+  if (!row.company.approvedAt && viewer?.id !== row.company.ownerId && viewer?.role !== "admin") return null;
+  return viewer ? job : maskJob(job);
 }
 
 export async function segmentCounts(): Promise<Record<string, number>> {
   const rows = await db
     .select({ segment: schema.jobs.segment, n: sql<number>`count(*)::int` })
     .from(schema.jobs)
-    .where(eq(schema.jobs.status, "open"))
+    .innerJoin(schema.companies, eq(schema.companies.id, schema.jobs.companyId))
+    .where(and(eq(schema.jobs.status, "open"), isNotNull(schema.companies.approvedAt)))
     .groupBy(schema.jobs.segment);
   return Object.fromEntries(rows.map((r) => [r.segment, r.n]));
 }
@@ -118,15 +122,25 @@ export function toCandidateSignal(p: Profile): CandidateSignal {
   };
 }
 
+/** Open roles at approved companies: what the public can see, and what scores are measured against. */
+async function liveJobs(): Promise<Job[]> {
+  const rows = await db
+    .select({ job: schema.jobs })
+    .from(schema.jobs)
+    .innerJoin(schema.companies, eq(schema.companies.id, schema.jobs.companyId))
+    .where(and(eq(schema.jobs.status, "open"), isNotNull(schema.companies.approvedAt)));
+  return rows.map((r) => r.job);
+}
+
 /** Every open job scored for this candidate. Corpus = all open jobs, so term rarity is stable. */
 export async function matchesFor(profile: Profile): Promise<Map<string, MatchResult>> {
-  const open = await db.select().from(schema.jobs).where(eq(schema.jobs.status, "open"));
+  const open = await liveJobs();
   return rankJobs(toCandidateSignal(profile), open.map(toJobSignal));
 }
 
 /** Rank a set of candidates for one job. */
 export async function rankCandidatesForJob(job: Job, profiles: Profile[]) {
-  const open = await db.select().from(schema.jobs).where(eq(schema.jobs.status, "open"));
+  const open = await liveJobs();
   const corpus = open.some((j) => j.id === job.id) ? open : [...open, job];
   const signals = corpus.map(toJobSignal);
   return profiles
@@ -160,6 +174,9 @@ export async function mayViewCandidate(candidateId: string): Promise<boolean> {
   if (!viewer) return false;
   if (viewer.id === candidateId || viewer.role === "admin") return true;
   if (viewer.role !== "employer") return false;
+  // Only employers whose company has been approved can look at candidates.
+  const company = await employerCompany(viewer.id);
+  if (!company?.approvedAt) return false;
   const profile = await db
     .select({ visible: schema.profiles.visibleToEmployers })
     .from(schema.profiles)

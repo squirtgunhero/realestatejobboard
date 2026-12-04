@@ -15,6 +15,7 @@ const company: Company = {
   about: "Regional brokerage.",
   links: { linkedin: "https://linkedin.com/company/northline" },
   logoVersion: 123,
+  approvedAt: new Date(),
   createdAt: new Date(),
 };
 

@@ -71,3 +71,15 @@ test("peek reports a used-up limit without counting", () => {
   assert.equal(rl.peek("a", 30_000), 30);
   assert.equal(rl.peek("a", 60_000), 0);
 });
+
+test("a Word file that unpacks to a huge size is measured before it is opened", async () => {
+  const { zipUnpackedSize } = await import("./resume-zip");
+  const entry = (size: number) => {
+    const b = Buffer.alloc(46);
+    b.write("PK\u0001\u0002", 0, "latin1");
+    b.writeUInt32LE(size, 24);
+    return b;
+  };
+  assert.equal(zipUnpackedSize(Buffer.concat([entry(1000), entry(4_000_000_000)])), 4_000_001_000);
+  assert.equal(zipUnpackedSize(Buffer.from("not a zip")), 0);
+});

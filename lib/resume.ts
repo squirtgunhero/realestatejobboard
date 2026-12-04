@@ -1,12 +1,23 @@
 import "server-only";
+import { zipUnpackedSize } from "./resume-zip";
 
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 export const MAX_RESUME_BYTES = 4 * 1024 * 1024;
 
-/** Pull plain text out of an uploaded resume. Throws a user-facing message on failure. */
 /** A problem with the upload the person can fix; its message is safe to show them. */
 export class ResumeError extends Error {}
 
+const MAX_UNPACKED_BYTES = 40 * 1024 * 1024;
+const MAX_PDF_PAGES = 40;
+const READ_TIMEOUT_MS = 15_000;
+
+const timeLimit = <T>(work: Promise<T>): Promise<T> =>
+  Promise.race([
+    work,
+    new Promise<never>((_, reject) => setTimeout(() => reject(new ResumeError("That file took too long to read. Try a simpler PDF or a Word version.")), READ_TIMEOUT_MS).unref()),
+  ]);
+
+/** Pull plain text out of an uploaded resume. Throws a user-facing message on failure. */
 export async function resumeToText(file: File): Promise<{ text: string; buffer: Buffer; mime: string }> {
   const name = file.name.toLowerCase();
   const kind =
@@ -29,12 +40,15 @@ export async function resumeToText(file: File): Promise<{ text: string; buffer: 
   let text = "";
   if (kind === "pdf") {
     const { extractText, getDocumentProxy } = await import("unpdf");
-    const pdf = await getDocumentProxy(new Uint8Array(buffer));
-    const out = await extractText(pdf, { mergePages: true });
+    const pdf = await timeLimit(getDocumentProxy(new Uint8Array(buffer)));
+    if (pdf.numPages > MAX_PDF_PAGES) throw new ResumeError(`Resumes can be up to ${MAX_PDF_PAGES} pages.`);
+    const out = await timeLimit(extractText(pdf, { mergePages: true }));
     text = Array.isArray(out.text) ? out.text.join("\n") : out.text;
   } else if (kind === "docx") {
+    const unpacked = zipUnpackedSize(buffer);
+    if (unpacked === 0 || unpacked > MAX_UNPACKED_BYTES) throw new ResumeError("That Word document is too large to read. Try saving it as a PDF.");
     const mammoth = await import("mammoth");
-    text = (await mammoth.extractRawText({ buffer })).value;
+    text = (await timeLimit(mammoth.extractRawText({ buffer }))).value;
   } else {
     text = buffer.toString("utf8");
   }

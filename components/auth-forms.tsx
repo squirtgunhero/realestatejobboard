@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { signIn, signUp } from "@/app/actions";
+import { changePassword, signIn, signUp } from "@/app/actions";
 import { ActionForm, Submit } from "./forms";
 
 export function SignInForm({ next }: { next?: string }) {
@@ -80,6 +80,27 @@ export function SignUpForm({ role: initialRole, next }: { role: "candidate" | "e
           <p className="text-center text-[15px] text-muted">
             Have an account? <Link href={`/signin${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-medium text-ink underline underline-offset-4">Sign in</Link>
           </p>
+        </>
+      )}
+    </ActionForm>
+  );
+}
+
+export function ChangePasswordForm() {
+  return (
+    <ActionForm action={changePassword} className="max-w-md space-y-5">
+      {() => (
+        <>
+          <div>
+            <label htmlFor="pw-current" className="label">Current password</label>
+            <input id="pw-current" name="current" type="password" autoComplete="current-password" required className="field" />
+          </div>
+          <div>
+            <label htmlFor="pw-new" className="label">New password</label>
+            <input id="pw-new" name="password" type="password" autoComplete="new-password" required minLength={10} maxLength={128} className="field" />
+            <p className="hint">At least 10 characters. Changing it signs you out on your other devices.</p>
+          </div>
+          <Submit pendingText="Saving…">Change password</Submit>
         </>
       )}
     </ActionForm>

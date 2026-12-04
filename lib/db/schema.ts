@@ -66,7 +66,16 @@ export const companies = pgTable("companies", {
   about: text("about").notNull().default(""),
   links: jsonb("links").$type<Links>().notNull().default(sql`'{}'::jsonb`),
   logoVersion: version("logo_version"),
+  /** Set by an admin. Until then the company's roles aren't public and it can't browse candidates. */
+  approvedAt: stamp("approved_at"),
   createdAt: createdAt(),
+});
+
+/** Counters for sign-in and sign-up limits, shared by every server instance. */
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  windowStart: stamp("window_start").notNull(),
+  count: integer("count").notNull(),
 });
 
 /** Profile pictures and company logos. Key is "user:<id>" or "company:<id>". */

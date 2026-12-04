@@ -7,7 +7,7 @@ import { AI_CRAWLERS, SEARCH_ENGINES } from "@/lib/bots";
  * The proxy (proxy.ts) enforces this for crawlers that ignore it.
  */
 export default function robots(): MetadataRoute.Robots {
-  const privatePaths = ["/api/", "/me", "/employer", "/candidates/", "/companies", "/signin", "/signup"];
+  const privatePaths = ["/api/", "/admin", "/me", "/employer", "/candidates/", "/companies", "/signin", "/signup"];
   return {
     rules: [
       { userAgent: [...SEARCH_ENGINES], allow: ["/", "/jobs"], disallow: privatePaths },

@@ -20,7 +20,7 @@ export default async function CompaniesPage() {
     .orderBy(schema.companies.name);
   const signedIn = !!(await currentUser());
   const hiring = rows
-    .filter((r) => r.open > 0)
+    .filter((r) => r.open > 0 && r.company.approvedAt)
     .map((r) => (signedIn ? r : { ...r, company: maskCompany(r.company) }));
 
   return (

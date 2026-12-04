@@ -43,8 +43,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <>
                   <span className="flex items-center gap-2.5">
                     <span className="hidden sm:inline-flex"><Avatar person={user} size={26} tone="dark" /></span>
-                    <NavLink href={user.role === "employer" ? "/employer" : "/me"}>
-                      {user.role === "employer" ? "Dashboard" : <><span className="max-sm:hidden">Your matches</span><span className="sm:hidden">Matches</span></>}
+                    <NavLink href={user.role === "admin" ? "/admin" : user.role === "employer" ? "/employer" : "/me"}>
+                      {user.role === "admin" ? "Admin" : user.role === "employer" ? "Dashboard" : <><span className="max-sm:hidden">Your matches</span><span className="sm:hidden">Matches</span></>}
                     </NavLink>
                   </span>
                   <form action={signOut} className="flex">

@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
-  serverExternalPackages: ["@electric-sql/pglite", "postgres", "unpdf", "mammoth"],
+  serverExternalPackages: ["@electric-sql/pglite", "postgres", "unpdf", "mammoth", "sharp"],
   experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
 };
 

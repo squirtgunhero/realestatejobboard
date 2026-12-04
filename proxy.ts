@@ -87,5 +87,7 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|_next/webpack-hmr|__nextjs|favicon.ico|icon|apple-icon|.*\\.(?:png|jpg|jpeg|webp|svg|ico|woff2?|css|js)$).*)"],
+  // Only Next's own assets and the site's few public files skip the guard. Skipping by file
+  // extension would let a request to a made-up address like /x.js carry a form action past it.
+  matcher: ["/((?!_next/static|_next/image|_next/webpack-hmr|__nextjs|favicon\\.ico$|icon\\.png$|apple-icon\\.png$|og\\.png$).*)"],
 };

@@ -1,7 +1,7 @@
 /**
  * Profile pictures and logos. The type comes from the file's own bytes, not the
  * name or browser-reported type, and only raster formats are accepted (no SVG,
- * which can carry script).
+ * which can carry script). Every upload is redrawn before it is stored.
  */
 
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
@@ -27,10 +27,21 @@ export class ImageError extends Error {}
 export async function readImage(file: File): Promise<{ data: Buffer; mime: string }> {
   if (file.size === 0) throw new ImageError("Choose an image to upload.");
   if (file.size > MAX_IMAGE_BYTES) throw new ImageError("That image is over 2 MB. Try a smaller one.");
-  const data = Buffer.from(await file.arrayBuffer());
-  const mime = sniffImage(data);
-  if (!mime) throw new ImageError("Use a PNG, JPG or WebP image.");
-  return { data, mime };
+  const original = Buffer.from(await file.arrayBuffer());
+  if (!sniffImage(original)) throw new ImageError("Use a PNG, JPG or WebP image.");
+  // Redrawn rather than stored as sent: this drops hidden details such as where a
+  // photo was taken, and anything else tucked into the file.
+  try {
+    const { default: sharp } = await import("sharp");
+    const data = await sharp(original, { limitInputPixels: 40_000_000 })
+      .rotate()
+      .resize({ width: 640, height: 640, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 86 })
+      .toBuffer();
+    return { data, mime: "image/webp" };
+  } catch {
+    throw new ImageError("We couldn't read that image. Try a different PNG, JPG or WebP file.");
+  }
 }
 
 export { imageKey, imageUrl } from "./image-url";

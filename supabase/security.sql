@@ -51,3 +51,7 @@ create policy maverix_app_all on public.applications for all to maverix_app usin
 alter table public.saved_jobs enable row level security;
 drop policy if exists maverix_app_all on public.saved_jobs;
 create policy maverix_app_all on public.saved_jobs for all to maverix_app using (true) with check (true);
+
+alter table public.rate_limits enable row level security;
+drop policy if exists maverix_app_all on public.rate_limits;
+create policy maverix_app_all on public.rate_limits for all to maverix_app using (true) with check (true);

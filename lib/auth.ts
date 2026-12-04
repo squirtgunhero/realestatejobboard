@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import { and, eq, lt } from "drizzle-orm";
+import { and, eq, lt, ne } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -40,6 +40,13 @@ export async function endSession() {
   jar.delete(COOKIE);
 }
 
+/** Signs this person out everywhere except the browser making the request. */
+export async function endOtherSessions(userId: string) {
+  const token = (await cookies()).get(COOKIE)?.value;
+  const where = token ? and(eq(schema.sessions.userId, userId), ne(schema.sessions.id, sha256(token))) : eq(schema.sessions.userId, userId);
+  await db.delete(schema.sessions).where(where);
+}
+
 export const currentUser = cache(async (): Promise<User | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
@@ -56,6 +63,7 @@ export const currentUser = cache(async (): Promise<User | null> => {
 export async function requireUser(role?: User["role"], next?: string): Promise<User> {
   const user = await currentUser();
   if (!user) redirect(`/signin${next ? `?next=${encodeURIComponent(next)}` : ""}`);
+  if (role === "admin" && user.role !== "admin") redirect(user.role === "employer" ? "/employer" : "/me");
   if (role && user.role !== role && user.role !== "admin") redirect(user.role === "employer" ? "/employer" : "/me");
   return user;
 }

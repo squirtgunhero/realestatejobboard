@@ -1,6 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChangePasswordForm } from "@/components/auth-forms";
 import { JobLedger, JobRow } from "@/components/job-row";
 import { ProfileForm, ResumeUpload } from "@/components/profile-form";
 import { ImagePicker } from "@/components/profile-bits";
@@ -203,6 +204,10 @@ export default async function MePage() {
           </section>
         </aside>
       </div>
+      <section id="password" className="mx-auto mt-20 grid max-w-[1240px] gap-8 border-t border-ink px-0 pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+        <h2 className="display text-[32px]">Password</h2>
+        <ChangePasswordForm />
+      </section>
     </div>
     </>
   );
